@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NuPhy Air75 V2 — налаштування</title>
+<title>NuPhy Air75 V2 — settings</title>
 <style>
 :root {
   --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
@@ -23,6 +23,7 @@ body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI",
 header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
 header h1 { font-size: 16px; margin: 0; font-weight: 650; }
 header .status { color: var(--muted); font-size: 13px; flex: 1; }
+header select#lang { padding: 5px 8px; }
 button, select, input[type=text], input[type=number], textarea {
   font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px;
 }
@@ -72,23 +73,24 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 <body>
 <header>
   <h1>NuPhy Air75 V2</h1>
-  <div class="status" id="status">Не підключено</div>
-  <button class="primary" id="connect">Підключити</button>
+  <div class="status" id="status"></div>
+  <select id="lang" aria-label="Language"><option value="en">English</option><option value="uk">Українська</option></select>
+  <button class="primary" id="connect" data-i18n="connect"></button>
 </header>
 
 <main>
   <div class="blank" id="blank">
-    <p>Підключи клавіатуру кабелем, постав перемикач режиму в положення дроту і натисни «Підключити».</p>
+    <p data-i18n="blank"></p>
     <p class="hint" id="support"></p>
   </div>
 
   <div id="app" hidden>
     <nav class="tabs" id="tabs">
-      <button data-tab="keymap" class="on">Розкладка</button>
-      <button data-tab="wireless">Бездротовий зв'язок</button>
-      <button data-tab="lighting">Підсвітка</button>
-      <button data-tab="macros">Макроси</button>
-      <button data-tab="backup">Резервна копія</button>
+      <button data-tab="keymap" class="on" data-i18n="tab_keymap"></button>
+      <button data-tab="wireless" data-i18n="tab_wireless"></button>
+      <button data-tab="lighting" data-i18n="tab_lighting"></button>
+      <button data-tab="macros" data-i18n="tab_macros"></button>
+      <button data-tab="backup" data-i18n="tab_backup"></button>
     </nav>
 
     <section class="tab on" id="tab-keymap">
@@ -96,67 +98,75 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
       <div class="card kbd-wrap"><div class="kbd" id="kbd"></div></div>
       <div class="card picker">
         <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
-          <div>Клавіша: <span class="current" id="cur">—</span></div>
+          <div><span data-i18n="key_label"></span> <span class="current" id="cur">—</span></div>
           <div class="row">
-            <input type="text" id="expr" placeholder="напр. LT(1,KC_SPC), LCTL(KC_C), 0x5223" size="30">
-            <button id="exprApply">Призначити</button>
+            <input type="text" id="expr" data-i18n-ph="expr_ph" size="30">
+            <button id="exprApply" data-i18n="assign"></button>
           </div>
         </div>
         <div class="cats" id="cats"></div>
         <div class="modbar" id="modbar">
-          <span>Додати модифікатор:</span>
+          <span data-i18n="add_mod"></span>
           <label><input type="checkbox" data-mod="1"> Ctrl</label>
           <label><input type="checkbox" data-mod="2"> Shift</label>
           <label><input type="checkbox" data-mod="4"> Alt/Option</label>
           <label><input type="checkbox" data-mod="8"> Win/Cmd</label>
-          <label><input type="checkbox" data-mod="16"> праві</label>
+          <label><input type="checkbox" data-mod="16"> <span data-i18n="right_mods"></span></label>
         </div>
         <div class="grid" id="grid"></div>
-        <p class="hint">Вибери клавішу на схемі, потім код нижче. Зміна записується в клавіатуру одразу, як у VIA.</p>
+        <p class="hint" data-i18n="keymap_hint"></p>
       </div>
     </section>
 
     <section class="tab" id="tab-wireless">
       <div class="card">
-        <h2>Перемикач Mac / Win</h2>
+        <h2 data-i18n="oslink_title"></h2>
         <div id="osLinkBox">
-          <label class="field">Положення Mac підключає до
+          <label class="field"><span data-i18n="oslink_mac"></span>
             <select id="osLinkMac"></select></label>
-          <label class="field">Положення Win підключає до
+          <label class="field"><span data-i18n="oslink_win"></span>
             <select id="osLinkWin"></select></label>
-          <p class="hint">Працює, коли перемикач режиму стоїть на бездротовому зв'язку: при перемиканні Mac/Win і при ввімкненні клавіатура підключається до вибраного пристрою. «Не змінювати» — як у заводській прошивці. Fn+1/2/3/4 далі працюють як звичайно.</p>
+          <p class="hint" data-i18n="oslink_hint"></p>
         </div>
-        <p class="warn" id="osLinkMissing" hidden>Ця прошивка не підтримує вибір пристрою для перемикача. Потрібна прошивка з форку dmytro-yevs/nuphy-air75v2-qmk.</p>
+        <p class="warn" id="osLinkMissing" hidden data-i18n="oslink_missing"></p>
+      </div>
+      <div class="card" id="namesCard">
+        <h2 data-i18n="names_title"></h2>
+        <label class="field"><span id="nameLbl1"></span><input type="text" id="name1" maxlength="32" data-i18n-ph="names_ph"></label>
+        <label class="field"><span id="nameLbl2"></span><input type="text" id="name2" maxlength="32" data-i18n-ph="names_ph"></label>
+        <label class="field"><span id="nameLbl3"></span><input type="text" id="name3" maxlength="32" data-i18n-ph="names_ph"></label>
+        <label class="field"><span id="nameLbl4"></span><input type="text" id="name4" maxlength="32" data-i18n-ph="names_ph"></label>
+        <p class="hint" data-i18n="names_hint"></p>
       </div>
     </section>
 
     <section class="tab" id="tab-lighting">
       <div class="card">
-        <h2>Підсвітка клавіш</h2>
-        <label class="field">Яскравість <input type="range" id="rgbBright" min="0" max="255"></label>
-        <label class="field">Ефект <select id="rgbEffect"></select></label>
-        <label class="field">Швидкість ефекту <input type="range" id="rgbSpeed" min="0" max="255"></label>
-        <label class="field">Колір <input type="color" id="rgbColor"></label>
-        <p class="hint">Бокова підсвітка налаштовується з клавіатури (Fn+M+стрілки та сусідні клавіші).</p>
+        <h2 data-i18n="light_title"></h2>
+        <label class="field"><span data-i18n="brightness"></span> <input type="range" id="rgbBright" min="0" max="255"></label>
+        <label class="field"><span data-i18n="effect"></span> <select id="rgbEffect"></select></label>
+        <label class="field"><span data-i18n="speed"></span> <input type="range" id="rgbSpeed" min="0" max="255"></label>
+        <label class="field"><span data-i18n="color"></span> <input type="color" id="rgbColor"></label>
+        <p class="hint" data-i18n="light_hint"></p>
       </div>
     </section>
 
     <section class="tab" id="tab-macros">
       <div class="card">
-        <h2>Макроси</h2>
-        <p class="hint" style="margin-top:0">Текст набирається як є. Спецкоманди: <code>{TAP:KC_ENT}</code> <code>{DOWN:KC_LCTL}</code> <code>{UP:KC_LCTL}</code> <code>{DELAY:100}</code>. Символ <code>{</code> пиши як <code>{{</code>.</p>
+        <h2 data-i18n="macros_title"></h2>
+        <p class="hint" style="margin-top:0" data-i18n-html="macros_hint"></p>
         <div id="macroList"></div>
-        <div class="row"><button class="primary" id="macroSave">Записати макроси</button> <span class="hint" id="macroInfo"></span></div>
+        <div class="row"><button class="primary" id="macroSave" data-i18n="macro_save"></button> <span class="hint" id="macroInfo"></span></div>
       </div>
     </section>
 
     <section class="tab" id="tab-backup">
       <div class="card">
-        <h2>Резервна копія</h2>
-        <p class="hint" style="margin-top:0">Зберігає всі шари, макроси, налаштування перемикача Mac/Win і підсвітки у файл JSON. Нова прошивка скидає розкладку й макроси до заводських, тож зроби копію перед прошивкою і віднови її після.</p>
+        <h2 data-i18n="backup_title"></h2>
+        <p class="hint" style="margin-top:0" data-i18n="backup_hint"></p>
         <div class="row" style="margin-top:10px">
-          <button class="primary" id="backupSave">Зберегти у файл</button>
-          <label><button id="backupLoadBtn">Відновити з файлу…</button><input type="file" id="backupFile" accept=".json,application/json" hidden></label>
+          <button class="primary" id="backupSave" data-i18n="backup_save"></button>
+          <label><button id="backupLoadBtn" data-i18n="backup_load"></button><input type="file" id="backupFile" accept=".json,application/json" hidden></label>
         </div>
         <div class="log" id="backupLog"></div>
       </div>
@@ -166,6 +176,97 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fo
 
 <script>
 "use strict";
+// ---------- Text (English default, Ukrainian) ----------
+const I18N = {
+  en: {
+    title: "NuPhy Air75 V2 — settings", not_connected: "Not connected", connect: "Connect", disconnect: "Disconnect",
+    blank: "Connect the keyboard with a cable, set the mode switch to the wired position and press “Connect”.",
+    no_webhid: "This browser does not support WebHID. Open the page in Chrome, Edge, Brave or Opera on a computer.",
+    tab_keymap: "Keymap", tab_wireless: "Wireless", tab_lighting: "Lighting", tab_macros: "Macros", tab_backup: "Backup",
+    key_label: "Key:", expr_ph: "e.g. LT(1,KC_SPC), LCTL(KC_C), 0x5223", assign: "Assign", add_mod: "Add modifier:", right_mods: "right",
+    keymap_hint: "Pick a key on the layout, then a keycode below. Changes are written to the keyboard immediately, like in VIA.",
+    oslink_title: "Mac / Win switch", oslink_mac: "Mac position connects to", oslink_win: "Win position connects to",
+    oslink_hint: "Works when the mode switch is set to wireless: when you flip Mac/Win, and at power-on, the keyboard connects to the chosen device. “Don't change” behaves like the stock firmware. Fn+1/2/3/4 keep working as usual.",
+    oslink_missing: "This firmware cannot pick a device for the switch. Flash the firmware from the dmytro-yevs/nuphy-air75v2-qmk fork.",
+    names_title: "Device names", names_ph: "e.g. MacBook, work PC",
+    names_hint: "The keyboard does not know the names of the computers it is paired with, so label the slots here. Labels are kept in this browser and in backup files.",
+    opt_keep: "Don't change", opt_rf: "2.4G dongle",
+    light_title: "Key backlight", brightness: "Brightness", effect: "Effect", speed: "Effect speed", color: "Color",
+    light_hint: "The side light is adjusted on the keyboard (Fn+M with the arrows and nearby keys).",
+    macros_title: "Macros",
+    macros_hint: "Text is typed as written. Special commands: <code>{TAP:KC_ENT}</code> <code>{DOWN:KC_LCTL}</code> <code>{UP:KC_LCTL}</code> <code>{DELAY:100}</code>. Write <code>{</code> as <code>{{</code>.",
+    macro_save: "Write macros", macro_buf: n => `Buffer: ${n} bytes`,
+    backup_title: "Backup",
+    backup_hint: "Saves all layers, macros, the Mac/Win switch, device names and lighting to a JSON file. New firmware resets the keymap and macros to defaults, so make a backup before flashing and restore it afterwards.",
+    backup_save: "Save to file", backup_load: "Restore from file…",
+    layer: n => `Layer ${n}`,
+    cat_basic: "Basic", cat_nav: "Navigation & F", cat_mods: "Modifiers", cat_media: "Media & system", cat_layers: "Layers", cat_nuphy: "NuPhy",
+    cat_light: "Lighting", cat_macro: "Macros", cat_mouse: "Mouse", cat_pad: "Numpad", cat_special: "Special",
+    e_expected: (ch, p) => `expected “${ch}” at position ${p}`, e_unclear: p => `cannot read from position ${p}`, e_notnum: x => `“${x}” is not a number`,
+    e_unkmod: x => `unknown modifier “${x}”`, e_big: "code is larger than 0xFFFF", e_layer31: "layer number must be 0–31",
+    e_lt: "LT: layer 0–15 and a basic key", e_mt: "MT: basic keys only", e_unkfn: x => `unknown function “${x}”`,
+    e_modbasic: "a modifier can only be added to a basic key", e_unkkey: x => `unknown key “${x}”`, e_trailing: p => `unexpected text after position ${p}`,
+    e_notconn: "keyboard is not connected", e_noresp: c => `no response to command 0x${c}`, e_badresp: (r, c) => `response 0x${r} to command 0x${c}`,
+    reading: "Reading settings…",
+    connected: (p, l, m, custom) => `Connected · VIA ${p} · ${l} layers · ${m} macros · ` + (custom ? "firmware with device selection" : "stock firmware"),
+    error: m => `Error: ${m}`, key_title: (n, h, r, c) => `${n}  (${h})  · row ${r}, column ${c}`,
+    pick_key: "— (pick a key on the layout)", pick_first: "Pick a key on the layout first",
+    assigned: (l, r, c, n) => `Layer ${l}, key [${r},${c}] → ${n}`, not_written: m => `Not written: ${m}`,
+    e_rejected: "the firmware rejected the value", saved: x => `Saved: ${x}`, not_saved: m => `Not saved: ${m}`, light_err: m => `Lighting: ${m}`,
+    e_unclosed: "unclosed “{”", e_delay: "DELAY must be 0–9999", e_macro_basic: a => `${a}: macros support basic keys only`,
+    e_unkcmd: op => `unknown command {${op}}`, e_ascii: ch => `character “${ch}” is not supported (ASCII only)`,
+    e_macro_size: (n, max) => `macros take ${n} bytes, there is room for ${max}`, macros_written: "Macros written", macros_err: m => `Macros: ${m}`,
+    e_nokeys: "the file has no keymap (keys)",
+    confirm_restore: (f, mac) => `Restore from ${f}? The current keymap${mac ? " and macros" : ""} will be overwritten.`,
+    keys_changed: n => `Keymap: ${n} keys changed`, macros_restored: "Macros restored", oslink_restored: "Mac/Win switch restored",
+    names_restored: "Device names restored", light_restored: "Lighting restored", code_err: m => `Keycode: ${m}`,
+  },
+  uk: {
+    title: "NuPhy Air75 V2 — налаштування", not_connected: "Не підключено", connect: "Підключити", disconnect: "Відключити",
+    blank: "Підключи клавіатуру кабелем, постав перемикач режиму в положення дроту і натисни «Підключити».",
+    no_webhid: "Цей браузер не підтримує WebHID. Відкрий сторінку в Chrome, Edge, Brave або Opera на комп'ютері.",
+    tab_keymap: "Розкладка", tab_wireless: "Бездротовий зв'язок", tab_lighting: "Підсвітка", tab_macros: "Макроси", tab_backup: "Резервна копія",
+    key_label: "Клавіша:", expr_ph: "напр. LT(1,KC_SPC), LCTL(KC_C), 0x5223", assign: "Призначити", add_mod: "Додати модифікатор:", right_mods: "праві",
+    keymap_hint: "Вибери клавішу на схемі, потім код нижче. Зміна записується в клавіатуру одразу, як у VIA.",
+    oslink_title: "Перемикач Mac / Win", oslink_mac: "Положення Mac підключає до", oslink_win: "Положення Win підключає до",
+    oslink_hint: "Працює, коли перемикач режиму стоїть на бездротовому зв'язку: при перемиканні Mac/Win і при ввімкненні клавіатура підключається до вибраного пристрою. «Не змінювати» — як у заводській прошивці. Fn+1/2/3/4 далі працюють як звичайно.",
+    oslink_missing: "Ця прошивка не підтримує вибір пристрою для перемикача. Потрібна прошивка з форку dmytro-yevs/nuphy-air75v2-qmk.",
+    names_title: "Назви пристроїв", names_ph: "напр. MacBook, робочий ПК",
+    names_hint: "Клавіатура не знає імен комп'ютерів, з якими спарена, тож підпиши слоти тут. Назви зберігаються в цьому браузері та у файлі резервної копії.",
+    opt_keep: "Не змінювати", opt_rf: "2.4G донгл",
+    light_title: "Підсвітка клавіш", brightness: "Яскравість", effect: "Ефект", speed: "Швидкість ефекту", color: "Колір",
+    light_hint: "Бокова підсвітка налаштовується з клавіатури (Fn+M+стрілки та сусідні клавіші).",
+    macros_title: "Макроси",
+    macros_hint: "Текст набирається як є. Спецкоманди: <code>{TAP:KC_ENT}</code> <code>{DOWN:KC_LCTL}</code> <code>{UP:KC_LCTL}</code> <code>{DELAY:100}</code>. Символ <code>{</code> пиши як <code>{{</code>.",
+    macro_save: "Записати макроси", macro_buf: n => `Буфер: ${n} байт`,
+    backup_title: "Резервна копія",
+    backup_hint: "Зберігає всі шари, макроси, налаштування перемикача Mac/Win, назви пристроїв і підсвітку у файл JSON. Нова прошивка скидає розкладку й макроси до заводських, тож зроби копію перед прошивкою і віднови її після.",
+    backup_save: "Зберегти у файл", backup_load: "Відновити з файлу…",
+    layer: n => `Шар ${n}`,
+    cat_basic: "Базові", cat_nav: "Навігація та F", cat_mods: "Модифікатори", cat_media: "Медіа та система", cat_layers: "Шари", cat_nuphy: "NuPhy",
+    cat_light: "Підсвітка", cat_macro: "Макроси", cat_mouse: "Миша", cat_pad: "Цифровий блок", cat_special: "Спеціальні",
+    e_expected: (ch, p) => `очікувалось «${ch}» у позиції ${p}`, e_unclear: p => `незрозуміло з позиції ${p}`, e_notnum: x => `«${x}» не число`,
+    e_unkmod: x => `невідомий модифікатор «${x}»`, e_big: "код більший за 0xFFFF", e_layer31: "номер шару до 31",
+    e_lt: "LT: шар до 15 і базова клавіша", e_mt: "MT: лише базова клавіша", e_unkfn: x => `невідома функція «${x}»`,
+    e_modbasic: "модифікатор можна додати лише до базової клавіші", e_unkkey: x => `невідома клавіша «${x}»`, e_trailing: p => `зайве після позиції ${p}`,
+    e_notconn: "клавіатуру не підключено", e_noresp: c => `немає відповіді на команду 0x${c}`, e_badresp: (r, c) => `відповідь 0x${r} на команду 0x${c}`,
+    reading: "Зчитую налаштування…",
+    connected: (p, l, m, custom) => `Підключено · VIA ${p} · шарів ${l} · макросів ${m} · ` + (custom ? "прошивка з вибором пристрою" : "заводська прошивка"),
+    error: m => `Помилка: ${m}`, key_title: (n, h, r, c) => `${n}  (${h})  · рядок ${r}, стовпець ${c}`,
+    pick_key: "— (вибери клавішу на схемі)", pick_first: "Спершу вибери клавішу на схемі",
+    assigned: (l, r, c, n) => `Шар ${l}, клавіша [${r},${c}] → ${n}`, not_written: m => `Не записано: ${m}`,
+    e_rejected: "прошивка відхилила значення", saved: x => `Збережено: ${x}`, not_saved: m => `Не збережено: ${m}`, light_err: m => `Підсвітка: ${m}`,
+    e_unclosed: "незакрита «{»", e_delay: "DELAY від 0 до 9999", e_macro_basic: a => `${a}: у макросі лише базові клавіші`,
+    e_unkcmd: op => `невідома команда {${op}}`, e_ascii: ch => `символ «${ch}» не підтримується (лише ASCII)`,
+    e_macro_size: (n, max) => `макроси займають ${n} байт, а місця ${max}`, macros_written: "Макроси записано", macros_err: m => `Макроси: ${m}`,
+    e_nokeys: "у файлі немає розкладки (keys)",
+    confirm_restore: (f, mac) => `Відновити з ${f}? Поточна розкладка${mac ? ", макроси" : ""} будуть перезаписані.`,
+    keys_changed: n => `Розкладка: змінено клавіш ${n}`, macros_restored: "Макроси відновлено", oslink_restored: "Перемикач Mac/Win відновлено",
+    names_restored: "Назви пристроїв відновлено", light_restored: "Підсвітку відновлено", code_err: m => `Код: ${m}`,
+  },
+};
+let LANG = (() => { try { return I18N[localStorage.getItem("air75v2.lang")] ? localStorage.getItem("air75v2.lang") : "en"; } catch { return "en"; } })();
+function t(k, ...a) { const v = I18N[LANG][k] ?? I18N.en[k] ?? k; return typeof v === "function" ? v(...a) : v; }
 // ---------- Keyboard definition (from keyboards/nuphy/air75_v2/ansi, VIA JSON) ----------
 const VID = 0x19F5, PID = 0x3246, ROWS = 6, COLS = 17;
 // [row, col, x, y, w, h] in key units
@@ -175,24 +276,23 @@ const KEYS = [[0,0,0,0,1,1],[0,1,1,0,1,1],[0,2,2,0,1,1],[0,3,3,0,1,1],[0,4,4,0,1
 [3,0,0,3,1.75,1],[3,1,1.75,3,1,1],[3,2,2.75,3,1,1],[3,3,3.75,3,1,1],[3,4,4.75,3,1,1],[3,5,5.75,3,1,1],[3,6,6.75,3,1,1],[3,7,7.75,3,1,1],[3,8,8.75,3,1,1],[3,9,9.75,3,1,1],[3,10,10.75,3,1,1],[3,11,11.75,3,1,1],[3,13,12.75,3,2.25,1],[1,15,15,3,1,1],
 [4,0,0,4,2.25,1],[4,2,2.25,4,1,1],[4,3,3.25,4,1,1],[4,4,4.25,4,1,1],[4,5,5.25,4,1,1],[4,6,6.25,4,1,1],[4,7,7.25,4,1,1],[4,8,8.25,4,1,1],[4,9,9.25,4,1,1],[4,10,10.25,4,1,1],[4,11,11.25,4,1,1],[4,13,12.25,4,1.75,1],[4,14,14,4,1,1],[2,15,15,4,1,1],
 [5,0,0,5,1.25,1],[5,1,1.25,5,1.25,1],[5,2,2.5,5,1.25,1],[5,6,3.75,5,6.25,1],[5,9,10,5,1,1],[5,10,11,5,1,1],[3,14,12,5,1,1],[5,13,13,5,1,1],[5,14,14,5,1,1],[5,15,15,5,1,1]];
-const LAYER_NAMES = ["Mac", "Mac Fn", "Win", "Win Fn", "Fn+M", "Шар 5", "Шар 6", "Шар 7"];
-const OS_LINK_OPTIONS = [["Не змінювати", 0], ["2.4G донгл", 1], ["Bluetooth 1", 2], ["Bluetooth 2", 3], ["Bluetooth 3", 4]];
+const LAYER_NAMES = ["Mac", "Mac Fn", "Win", "Win Fn", "Fn+M"];
 const RGB_EFFECTS = ["All Off","Solid Color","Gradient Up/Down","Gradient Left/Right","Breathing","Band Sat.","Band Val.","Pinwheel Sat.","Pinwheel Val.","Spiral Sat.","Spiral Val.","Cycle All","Cycle Left/Right","Cycle Up/Down","Rainbow Moving Chevron","Cycle Out/In","Cycle Out/In Dual","Cycle Pinwheel","Cycle Spiral","Dual Beacon","Rainbow Beacon","Rainbow Pinwheels","Raindrops","Jellybean Raindrops","Hue Breathing","Hue Pendulum","Hue Wave","Typing Heatmap","Digital Rain","Reactive Simple","Reactive","Reactive Wide","Reactive Multiwide","Reactive Cross","Reactive Multicross","Reactive Nexus","Reactive MultiNexus","Splash","MultiSplash","Solid Splash","Solid MultiSplash"];
 
 // ---------- Keycodes (values from quantum/keycodes.h of this firmware) ----------
 const KC = new Map();      // code -> {name, label}
 const BY_NAME = new Map(); // NAME -> code
-const CATS = [];           // [{title, items:[code]}]
+const CATS = [];           // [{key, items:[code]}]
 function def(cat, code, name, label, aliases = []) {
   KC.set(code, { name, label: label ?? name.replace(/^KC_/, "") });
   for (const n of [name, ...aliases]) { BY_NAME.set(n.toUpperCase(), code); BY_NAME.set(n.toUpperCase().replace(/^KC_/, ""), code); }
   if (cat) cat.items.push(code);
 }
-function cat(title) { const c = { title, items: [] }; CATS.push(c); return c; }
+function cat(key) { const c = { key, items: [] }; CATS.push(c); return c; }
 
-const cBasic = cat("Базові"), cNav = cat("Навігація та F"), cMods = cat("Модифікатори"), cMedia = cat("Медіа та система"),
-      cLayers = cat("Шари"), cNuphy = cat("NuPhy"), cLight = cat("Підсвітка"), cMacro = cat("Макроси"),
-      cMouse = cat("Миша"), cPad = cat("Цифровий блок"), cSpecial = cat("Спеціальні");
+const cBasic = cat("basic"), cNav = cat("nav"), cMods = cat("mods"), cMedia = cat("media"),
+      cLayers = cat("layers"), cNuphy = cat("nuphy"), cLight = cat("light"), cMacro = cat("macro"),
+      cMouse = cat("mouse"), cPad = cat("pad"), cSpecial = cat("special");
 
 def(cSpecial, 0x0000, "KC_NO", "✕", ["XXXXXXX"]);
 def(cSpecial, 0x0001, "KC_TRNS", "▽", ["KC_TRANSPARENT", "_______"]);
@@ -276,36 +376,36 @@ function describe(c) {  // -> {name, label, kind}
 function parseKeycode(src) {
   let s = src.trim().toUpperCase().replace(/\s+/g, "");
   let pos = 0;
-  const peek = () => s[pos], eat = ch => { if (s[pos] !== ch) throw new Error(`очікувалось «${ch}» у позиції ${pos + 1}`); pos++; };
-  function ident() { const m = /^[A-Z0-9_]+/.exec(s.slice(pos)); if (!m) throw new Error(`незрозуміло з позиції ${pos + 1}`); pos += m[0].length; return m[0]; }
-  function num() { const t = ident(); const v = Number(t.startsWith("0X") ? parseInt(t.slice(2), 16) : t); if (!Number.isInteger(v)) throw new Error(`«${t}» не число`); return v; }
+  const peek = () => s[pos], eat = ch => { if (s[pos] !== ch) throw new Error(t("e_expected", ch, pos + 1)); pos++; };
+  function ident() { const m = /^[A-Z0-9_]+/.exec(s.slice(pos)); if (!m) throw new Error(t("e_unclear", pos + 1)); pos += m[0].length; return m[0]; }
+  function num() { const w = ident(); const v = Number(w.startsWith("0X") ? parseInt(w.slice(2), 16) : w); if (!Number.isInteger(v)) throw new Error(t("e_notnum", w)); return v; }
   function mods() {
     let m = 0;
     do {
       if (peek() === "|") pos++;
-      const t = ident().replace(/^MOD_/, "");
-      const e = Object.entries(MOD_NAMES).find(([, n]) => n === t || n.replace("GUI", "CMD") === t || n.replace("ALT", "OPT") === t);
-      if (!e) throw new Error(`невідомий модифікатор «${t}»`);
+      const w = ident().replace(/^MOD_/, "");
+      const e = Object.entries(MOD_NAMES).find(([, n]) => n === w || n.replace("GUI", "CMD") === w || n.replace("ALT", "OPT") === w);
+      if (!e) throw new Error(t("e_unkmod", w));
       m |= Number(e[0]);
     } while (peek() === "|");
     return m;
   }
   function expr() {
-    if (s.startsWith("0X", pos)) { const v = num(); if (v > 0xFFFF) throw new Error("код більший за 0xFFFF"); return v; }
+    if (s.startsWith("0X", pos)) { const v = num(); if (v > 0xFFFF) throw new Error(t("e_big")); return v; }
     const id = ident();
     if (peek() === "(") {
       pos++;
       let v;
-      if (id in LAYER_FN) { const l = num(); if (l > 31) throw new Error("номер шару до 31"); v = LAYER_FN[id] + l; }
-      else if (id === "LT") { const l = num(); eat(","); const k = expr(); if (l > 15 || k > 0xFF) throw new Error("LT: шар до 15 і базова клавіша"); v = 0x4000 | (l << 8) | k; }
-      else if (id === "MT") { const m = mods(); eat(","); const k = expr(); if (k > 0xFF) throw new Error("MT: лише базова клавіша"); v = 0x2000 | (m << 8) | k; }
+      if (id in LAYER_FN) { const l = num(); if (l > 31) throw new Error(t("e_layer31")); v = LAYER_FN[id] + l; }
+      else if (id === "LT") { const l = num(); eat(","); const k = expr(); if (l > 15 || k > 0xFF) throw new Error(t("e_lt")); v = 0x4000 | (l << 8) | k; }
+      else if (id === "MT") { const m = mods(); eat(","); const k = expr(); if (k > 0xFF) throw new Error(t("e_mt")); v = 0x2000 | (m << 8) | k; }
       else if (id === "OSM") { v = 0x52A0 | mods(); }
       else {
         const e = Object.entries(MOD_NAMES).find(([, n]) => n === id || n.replace("GUI", "CMD") === id || n.replace("ALT", "OPT") === id)
               ?? (({ C: [1], S: [2], A: [4], G: [8] })[id] ? [String(({ C: 1, S: 2, A: 4, G: 8 })[id])] : null);
-        if (!e) throw new Error(`невідома функція «${id}»`);
+        if (!e) throw new Error(t("e_unkfn", id));
         const k = expr();
-        if (k > 0x1FFF) throw new Error("модифікатор можна додати лише до базової клавіші");
+        if (k > 0x1FFF) throw new Error(t("e_modbasic"));
         v = k | (Number(e[0]) << 8);
       }
       eat(")");
@@ -314,10 +414,10 @@ function parseKeycode(src) {
     if (BY_NAME.has(id)) return BY_NAME.get(id);
     let m;
     if ((m = /^(?:QK_MACRO_|MACRO|M)(\d+)$/.exec(id))) return 0x7700 + Number(m[1]);
-    throw new Error(`невідома клавіша «${id}»`);
+    throw new Error(t("e_unkkey", id));
   }
   const v = expr();
-  if (pos !== s.length) throw new Error(`зайве після позиції ${pos}`);
+  if (pos !== s.length) throw new Error(t("e_trailing", pos));
   return v;
 }
 
@@ -330,15 +430,15 @@ function onReport(e) {
 }
 function cmd(bytes) {   // serialised request/response
   const run = async () => {
-    if (!dev) throw new Error("клавіатуру не підключено");
+    if (!dev) throw new Error(t("e_notconn"));
     const out = new Uint8Array(32); out.set(bytes);
     const resp = new Promise((resolve, reject) => {
       pending = { resolve };
-      setTimeout(() => { if (pending) { pending = null; reject(new Error(`немає відповіді на команду 0x${bytes[0].toString(16)}`)); } }, 1000);
+      setTimeout(() => { if (pending) { pending = null; reject(new Error(t("e_noresp", bytes[0].toString(16)))); } }, 1000);
     });
     await dev.sendReport(0, out);
     const r = await resp;
-    if (r[0] !== bytes[0]) throw new Error(`відповідь 0x${r[0].toString(16)} на команду 0x${bytes[0].toString(16)}`);
+    if (r[0] !== bytes[0]) throw new Error(t("e_badresp", r[0].toString(16), bytes[0].toString(16)));
     return r;
   };
   const p = busy.then(run, run);
@@ -377,7 +477,7 @@ const via = {
 
 // ---------- State & UI ----------
 const $ = id => document.getElementById(id);
-const st = { layers: 0, keymap: null, layer: 0, sel: null, cat: 0, osLink: false, macroSize: 0 };
+const st = { layers: 0, keymap: null, layer: 0, sel: null, cat: 0, osLink: false, macroSize: 0, proto: 0 };
 function setStatus(t, cls = "") { $("status").textContent = t; $("status").className = "status " + cls; }
 
 async function connect(device) {
@@ -390,36 +490,37 @@ async function connect(device) {
     if (!device.opened) await device.open();
     dev = device;
     dev.addEventListener("inputreport", onReport);
-    setStatus("Зчитую налаштування…");
-    const proto = await via.protocol();
+    setStatus(t("reading"));
+    st.proto = await via.protocol();
     st.layers = await via.layerCount();
     st.keymap = await via.readKeymap(st.layers);
     macroCount = await via.macroCount();
     st.macroSize = await via.macroSize();
     const mac = await via.customGet(0, 1), win = await via.customGet(0, 2);
     st.osLink = mac !== null && win !== null;
-    $("osLinkBox").hidden = !st.osLink; $("osLinkMissing").hidden = st.osLink;
+    $("osLinkBox").hidden = !st.osLink; $("osLinkMissing").hidden = st.osLink; $("namesCard").hidden = !st.osLink;
     if (st.osLink) { $("osLinkMac").value = mac[0]; $("osLinkWin").value = win[0]; }
     await loadLighting();
     await loadMacros();
     $("blank").hidden = true; $("app").hidden = false;
-    $("connect").textContent = "Відключити";
-    setStatus(`Підключено · VIA ${proto} · шарів ${st.layers} · макросів ${macroCount}` + (st.osLink ? " · прошивка з вибором пристрою" : " · заводська прошивка"), "ok");
+    $("connect").textContent = t("disconnect");
+    connectedStatus();
     renderLayers(); renderKeyboard(); renderPicker();
   } catch (e) {
-    setStatus("Помилка: " + e.message, "err");
+    setStatus(t("error", e.message), "err");
   }
 }
+function connectedStatus() { setStatus(t("connected", st.proto, st.layers, macroCount, st.osLink), "ok"); }
 async function disconnect() {
   if (dev) { dev.removeEventListener("inputreport", onReport); try { await dev.close(); } catch {} }
-  dev = null; $("app").hidden = true; $("blank").hidden = false; $("connect").textContent = "Підключити"; setStatus("Не підключено");
+  dev = null; $("app").hidden = true; $("blank").hidden = false; $("connect").textContent = t("connect"); setStatus(t("not_connected"));
 }
 
 function renderLayers() {
   const box = $("layers"); box.innerHTML = "";
   for (let l = 0; l < st.layers; l++) {
     const b = document.createElement("button");
-    b.textContent = `${l} · ${LAYER_NAMES[l] ?? "Шар " + l}`;
+    b.textContent = `${l} · ${LAYER_NAMES[l] ?? t("layer", l)}`;
     b.className = l === st.layer ? "on" : "";
     b.onclick = () => { st.layer = l; renderLayers(); renderKeyboard(); renderPicker(); };
     box.appendChild(b);
@@ -434,7 +535,7 @@ function renderKeyboard() {
     const el = document.createElement("div");
     el.className = "cap " + d.kind + (st.sel && st.sel[0] === r && st.sel[1] === c ? " sel" : "");
     Object.assign(el.style, { left: x * u + "px", top: y * u + "px", width: w * u - gap + "px", height: h * u - gap + "px" });
-    el.textContent = d.label; el.title = `${d.name}  (${hex(code)})  · рядок ${r}, стовпець ${c}`;
+    el.textContent = d.label; el.title = t("key_title", d.name, hex(code), r, c);
     el.onclick = () => { st.sel = [r, c]; renderKeyboard(); renderPicker(); };
     kbd.appendChild(el);
   }
@@ -442,15 +543,15 @@ function renderKeyboard() {
 function selectedCode() { return st.sel ? st.keymap[st.layer][st.sel[0]][st.sel[1]] : null; }
 function renderPicker() {
   const cur = selectedCode();
-  $("cur").textContent = cur === null ? "— (вибери клавішу на схемі)" : `${describe(cur).name}  ${hex(cur)}`;
+  $("cur").textContent = cur === null ? t("pick_key") : `${describe(cur).name}  ${hex(cur)}`;
   const cats = $("cats"); cats.innerHTML = "";
-  CATS.forEach((c, i) => { const b = document.createElement("button"); b.textContent = c.title; b.className = i === st.cat ? "on" : ""; b.onclick = () => { st.cat = i; renderPicker(); }; cats.appendChild(b); });
+  CATS.forEach((c, i) => { const b = document.createElement("button"); b.textContent = t("cat_" + c.key); b.className = i === st.cat ? "on" : ""; b.onclick = () => { st.cat = i; renderPicker(); }; cats.appendChild(b); });
   const grid = $("grid"); grid.innerHTML = "";
   const c = CATS[st.cat];
-  $("modbar").hidden = !["Базові", "Навігація та F", "Цифровий блок"].includes(c.title);
+  $("modbar").hidden = ![cBasic, cNav, cPad].includes(c);
   let items = c.items;
-  if (c.title === "Шари") items = Object.values(LAYER_FN).flatMap(base => Array.from({ length: st.layers }, (_, l) => base + l));
-  if (c.title === "Макроси") items = Array.from({ length: macroCount }, (_, i) => 0x7700 + i);
+  if (c === cLayers) items = Object.values(LAYER_FN).flatMap(base => Array.from({ length: st.layers }, (_, l) => base + l));
+  if (c === cMacro) items = Array.from({ length: macroCount }, (_, i) => 0x7700 + i);
   for (const code of items) {
     const b = document.createElement("button"), d = describe(code);
     b.textContent = d.label; b.title = `${d.name}  ${hex(code)}`;
@@ -466,27 +567,42 @@ function withMods(code) {
   return code | (m << 8);
 }
 async function assign(code) {
-  if (!st.sel) { setStatus("Спершу вибери клавішу на схемі", "warn"); return; }
+  if (!st.sel) { setStatus(t("pick_first"), "warn"); return; }
   const [r, c] = st.sel, l = st.layer;
   try {
     await via.setKey(l, r, c, code);
     st.keymap[l][r][c] = code;
-    setStatus(`Шар ${l}, клавіша [${r},${c}] → ${describe(code).name}`, "ok");
+    setStatus(t("assigned", l, r, c, describe(code).name), "ok");
     renderKeyboard(); renderPicker();
-  } catch (e) { setStatus("Не записано: " + e.message, "err"); }
+  } catch (e) { setStatus(t("not_written", e.message), "err"); }
 }
 
 // ---------- Wireless ----------
+// Option values are OS_LINK_* in ansi.h: 0 keep, 1 2.4G, 2..4 Bluetooth 1..3.
+// The keyboard has no record of host names, so labels live in this browser (and in backups).
+const NAMES_KEY = "air75v2.linkNames";
+let linkNames = (() => { try { return JSON.parse(localStorage.getItem(NAMES_KEY)) || {}; } catch { return {}; } })();
+const slotName = v => v === 1 ? t("opt_rf") : `Bluetooth ${v - 1}`;
+function linkLabel(v) { if (v === 0) return t("opt_keep"); const n = String(linkNames[v] ?? "").trim(); return n ? `${slotName(v)} — ${n}` : slotName(v); }
+function renderLinkOptions() {
+  for (const id of ["osLinkMac", "osLinkWin"]) {
+    const sel = $(id), cur = sel.value; sel.innerHTML = "";
+    for (let v = 0; v <= 4; v++) sel.add(new Option(linkLabel(v), v));
+    if (cur !== "") sel.value = cur;
+  }
+  for (let v = 1; v <= 4; v++) { $("nameLbl" + v).textContent = slotName(v); $("name" + v).value = linkNames[v] ?? ""; }
+}
+function saveLinkNames() { try { localStorage.setItem(NAMES_KEY, JSON.stringify(linkNames)); } catch {} }
+for (let v = 1; v <= 4; v++) $("name" + v).oninput = e => { linkNames[v] = e.target.value; saveLinkNames(); renderLinkOptions(); };
 for (const id of ["osLinkMac", "osLinkWin"]) {
   const sel = $(id);
-  for (const [t, v] of OS_LINK_OPTIONS) sel.add(new Option(t, v));
   sel.onchange = async () => {
     try {
       const ok = await via.customSet(0, id === "osLinkMac" ? 1 : 2, [Number(sel.value)]);
-      if (!ok) throw new Error("прошивка відхилила значення");
+      if (!ok) throw new Error(t("e_rejected"));
       await via.customSave(0);
-      setStatus("Збережено: " + sel.selectedOptions[0].text, "ok");
-    } catch (e) { setStatus("Не збережено: " + e.message, "err"); }
+      setStatus(t("saved", sel.selectedOptions[0].text), "ok");
+    } catch (e) { setStatus(t("not_saved", e.message), "err"); }
   };
 }
 
@@ -502,7 +618,7 @@ async function loadLighting() {
   if (s) $("rgbSpeed").value = s[0];
   if (c) $("rgbColor").value = hsvToHex(c[0], c[1]);
 }
-async function setLight(id, vals) { try { await via.customSet(3, id, vals); await via.customSave(3); } catch (e) { setStatus("Підсвітка: " + e.message, "err"); } }
+async function setLight(id, vals) { try { await via.customSet(3, id, vals); await via.customSave(3); } catch (e) { setStatus(t("light_err", e.message), "err"); } }
 $("rgbBright").onchange = () => setLight(1, [Number($("rgbBright").value)]);
 $("rgbEffect").onchange = () => setLight(2, [Number($("rgbEffect").value)]);
 $("rgbSpeed").onchange = () => setLight(3, [Number($("rgbSpeed").value)]);
@@ -530,15 +646,15 @@ function encodeMacro(s) {
   while (i < s.length) {
     if (s.startsWith("{{", i)) { out.push(0x7B); i += 2; continue; }
     if (s[i] === "{") {
-      const end = s.indexOf("}", i); if (end < 0) throw new Error("незакрита «{»");
+      const end = s.indexOf("}", i); if (end < 0) throw new Error(t("e_unclosed"));
       const [op, arg = ""] = s.slice(i + 1, end).split(":"); const OP = op.trim().toUpperCase();
-      if (OP === "DELAY") { const n = parseInt(arg, 10); if (!(n >= 0 && n <= 9999)) throw new Error("DELAY від 0 до 9999"); out.push(1, 4, ...String(n).split("").map(ch => ch.charCodeAt(0)), 0x7C); }
-      else if (["TAP", "DOWN", "UP"].includes(OP)) { const k = parseKeycode(arg); if (k < 1 || k > 0xFF) throw new Error(`${arg}: у макросі лише базові клавіші`); out.push(1, { TAP: 1, DOWN: 2, UP: 3 }[OP], k); }
-      else throw new Error(`невідома команда {${op}}`);
+      if (OP === "DELAY") { const n = parseInt(arg, 10); if (!(n >= 0 && n <= 9999)) throw new Error(t("e_delay")); out.push(1, 4, ...String(n).split("").map(ch => ch.charCodeAt(0)), 0x7C); }
+      else if (["TAP", "DOWN", "UP"].includes(OP)) { const k = parseKeycode(arg); if (k < 1 || k > 0xFF) throw new Error(t("e_macro_basic", arg)); out.push(1, { TAP: 1, DOWN: 2, UP: 3 }[OP], k); }
+      else throw new Error(t("e_unkcmd", op));
       i = end + 1; continue;
     }
     const code = s.charCodeAt(i);
-    if (code === 10) out.push(10); else if (code < 0x20 || code > 0x7E) throw new Error(`символ «${s[i]}» не підтримується (лише ASCII)`); else out.push(code);
+    if (code === 10) out.push(10); else if (code < 0x20 || code > 0x7E) throw new Error(t("e_ascii", s[i])); else out.push(code);
     i++;
   }
   return out;
@@ -549,22 +665,22 @@ async function loadMacros() {
   decodeMacros(buf, macroCount).forEach((s, i) => {
     const d = document.createElement("div"); d.className = "macro";
     d.innerHTML = `<div class="name">M${i}</div>`;
-    const t = document.createElement("textarea"); t.value = s; t.id = "macro" + i; d.appendChild(t); list.appendChild(d);
+    const ta = document.createElement("textarea"); ta.value = s; ta.id = "macro" + i; d.appendChild(ta); list.appendChild(d);
   });
-  $("macroInfo").textContent = `Буфер: ${st.macroSize} байт`;
+  $("macroInfo").textContent = t("macro_buf", st.macroSize);
 }
 function buildMacroBuffer(strings) {
   const bytes = [];
   strings.forEach((s, i) => { try { bytes.push(...encodeMacro(s), 0); } catch (e) { throw new Error(`M${i}: ${e.message}`); } });
-  if (bytes.length > st.macroSize) throw new Error(`макроси займають ${bytes.length} байт, а місця ${st.macroSize}`);
+  if (bytes.length > st.macroSize) throw new Error(t("e_macro_size", bytes.length, st.macroSize));
   const buf = new Uint8Array(st.macroSize); buf.set(bytes); return buf;
 }
 $("macroSave").onclick = async () => {
   try {
     const buf = buildMacroBuffer(Array.from({ length: macroCount }, (_, i) => $("macro" + i).value));
     await via.writeMacros(buf);
-    setStatus("Макроси записано", "ok");
-  } catch (e) { setStatus("Макроси: " + e.message, "err"); }
+    setStatus(t("macros_written"), "ok");
+  } catch (e) { setStatus(t("macros_err", e.message), "err"); }
 };
 
 // ---------- Backup ----------
@@ -576,14 +692,15 @@ $("backupSave").onclick = async () => {
       layers: st.layers, keys: await via.readKeymap(st.layers),
       macros: Array.from(await via.readMacros(st.macroSize)),
       os_link: st.osLink ? { mac: (await via.customGet(0, 1))[0], win: (await via.customGet(0, 2))[0] } : null,
+      link_names: { ...linkNames },
       rgb_matrix: { brightness: (await via.customGet(3, 1))?.[0], effect: (await via.customGet(3, 2))?.[0], speed: (await via.customGet(3, 3))?.[0], color: await via.customGet(3, 4, 2) },
     };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: "application/json" }));
     a.download = `air75v2-backup-${backup.created.slice(0, 19).replace(/[:T]/g, "-")}.json`;
     a.click();
-    log(`Збережено: ${a.download}`, "ok");
-  } catch (e) { log("Помилка: " + e.message, "err"); }
+    log(t("saved", a.download), "ok");
+  } catch (e) { log(t("error", e.message), "err"); }
 };
 $("backupLoadBtn").onclick = () => $("backupFile").click();
 $("backupFile").onchange = async ev => {
@@ -591,22 +708,27 @@ $("backupFile").onchange = async ev => {
   if (!f) return;
   try {
     const b = JSON.parse(await f.text());
-    if (!Array.isArray(b.keys)) throw new Error("у файлі немає розкладки (keys)");
-    if (!confirm(`Відновити з ${f.name}? Поточна розкладка${b.macros ? ", макроси" : ""} будуть перезаписані.`)) return;
+    if (!Array.isArray(b.keys)) throw new Error(t("e_nokeys"));
+    if (!confirm(t("confirm_restore", f.name, !!b.macros))) return;
     let changed = 0;
     const layers = Math.min(st.layers, b.keys.length);
     for (let l = 0; l < layers; l++) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       const code = b.keys[l]?.[r]?.[c];
       if (Number.isInteger(code) && code !== st.keymap[l][r][c]) { await via.setKey(l, r, c, code); st.keymap[l][r][c] = code; changed++; }
     }
-    log(`Розкладка: змінено клавіш ${changed}`, "ok");
+    log(t("keys_changed", changed), "ok");
     if (Array.isArray(b.macros)) {
       const buf = new Uint8Array(st.macroSize); buf.set(b.macros.slice(0, st.macroSize)); buf[st.macroSize - 1] = 0;
-      await via.writeMacros(buf); await loadMacros(); log("Макроси відновлено", "ok");
+      await via.writeMacros(buf); await loadMacros(); log(t("macros_restored"), "ok");
     }
     if (b.os_link && st.osLink) {
       await via.customSet(0, 1, [b.os_link.mac]); await via.customSet(0, 2, [b.os_link.win]); await via.customSave(0);
-      $("osLinkMac").value = b.os_link.mac; $("osLinkWin").value = b.os_link.win; log("Перемикач Mac/Win відновлено", "ok");
+      $("osLinkMac").value = b.os_link.mac; $("osLinkWin").value = b.os_link.win; log(t("oslink_restored"), "ok");
+    }
+    if (b.link_names && typeof b.link_names === "object") {
+      linkNames = {};
+      for (let v = 1; v <= 4; v++) if (typeof b.link_names[v] === "string") linkNames[v] = b.link_names[v].slice(0, 32);
+      saveLinkNames(); renderLinkOptions(); log(t("names_restored"), "ok");
     }
     if (b.rgb_matrix) {
       const r = b.rgb_matrix;
@@ -614,26 +736,40 @@ $("backupFile").onchange = async ev => {
       if (Number.isInteger(r.effect)) await via.customSet(3, 2, [r.effect]);
       if (Number.isInteger(r.speed)) await via.customSet(3, 3, [r.speed]);
       if (Array.isArray(r.color)) await via.customSet(3, 4, r.color);
-      await via.customSave(3); await loadLighting(); log("Підсвітку відновлено", "ok");
+      await via.customSave(3); await loadLighting(); log(t("light_restored"), "ok");
     }
     renderKeyboard(); renderPicker();
-  } catch (e) { log("Помилка: " + e.message, "err"); }
+  } catch (e) { log(t("error", e.message), "err"); }
 };
 
 // ---------- Wiring ----------
 $("tabs").onclick = e => {
-  const t = e.target.dataset.tab; if (!t) return;
-  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + t));
+  const tab = e.target.dataset.tab; if (!tab) return;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + tab));
 };
 $("connect").onclick = () => dev ? disconnect() : connect();
-$("exprApply").onclick = () => { try { assign(parseKeycode($("expr").value)); } catch (e) { setStatus("Код: " + e.message, "err"); } };
+$("exprApply").onclick = () => { try { assign(parseKeycode($("expr").value)); } catch (e) { setStatus(t("code_err", e.message), "err"); } };
 $("expr").onkeydown = e => { if (e.key === "Enter") $("exprApply").click(); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") { st.sel = null; if (st.keymap) { renderKeyboard(); renderPicker(); } } });
 
+// ---------- Language ----------
+function applyI18n() {
+  document.documentElement.lang = LANG; document.title = t("title"); $("lang").value = LANG;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $("connect").textContent = dev ? t("disconnect") : t("connect");
+  $("support").textContent = "hid" in navigator ? "" : t("no_webhid");
+  renderLinkOptions();
+  if (dev && st.keymap) { connectedStatus(); $("macroInfo").textContent = t("macro_buf", st.macroSize); renderLayers(); renderKeyboard(); renderPicker(); }
+  else setStatus(t("not_connected"));
+}
+$("lang").onchange = () => { LANG = $("lang").value; try { localStorage.setItem("air75v2.lang", LANG); } catch {} applyI18n(); };
+applyI18n();
+
 if (!("hid" in navigator)) {
   $("connect").disabled = true;
-  $("support").innerHTML = "Цей браузер не підтримує WebHID. Відкрий сторінку в Chrome, Edge, Brave або Opera на комп'ютері.";
 } else {
   navigator.hid.addEventListener("disconnect", e => { if (e.device === dev) disconnect(); });
   navigator.hid.getDevices().then(list => { const d = list.find(d => d.vendorId === VID && d.productId === PID && d.collections.some(c => c.usagePage === 0xFF60)); if (d) connect(d); });
