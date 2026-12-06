@@ -25,6 +25,15 @@ jobs:
         with:
           submodules: recursive
 
+      # The container's qmk tool is newer than this fork; install the fork's own
+      # Python requirements into the qmk tool environment, as `make` asks for.
+      - name: Install fork Python requirements
+        run: |
+          PY=$(head -1 "$(command -v qmk)" | sed 's/^#!//')
+          echo "qmk python: $PY"
+          "$PY" -m pip install -r requirements.txt \
+            || uv pip install --python "$PY" -r requirements.txt
+
       - name: Build via keymap
         run: make nuphy/air75_v2/ansi:via
 
