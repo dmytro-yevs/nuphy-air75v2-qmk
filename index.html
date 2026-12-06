@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NuPhy Air75 V2 — налаштування</title>
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
+  --key: #fbfbfa; --key-edge: #d6d3cc; --accent: #d9481c; --accent-ink: #ffffff;
+  --sel: #fff1ea; --trns: #b9b6ae; --ok: #2f7d4f; --warn: #a35a00; --err: #b3261e;
+  --u: 52px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161617; --panel: #1f1f21; --ink: #ececec; --muted: #9a9a9f; --line: #333336;
+    --key: #2a2a2d; --key-edge: #3c3c40; --accent: #ff6a3d; --accent-ink: #1a0c06;
+    --sel: #3a2219; --trns: #66666b; --ok: #5cc28a; --warn: #f0a44b; --err: #ff8a80;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 16px; margin: 0; font-weight: 650; }
+header .status { color: var(--muted); font-size: 13px; flex: 1; }
+button, select, input[type=text], input[type=number], textarea {
+  font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+main { max-width: 1060px; margin: 0 auto; padding: 20px 24px 60px; }
+nav.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+nav.tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; padding: 8px 14px; color: var(--muted); }
+nav.tabs button.on { color: var(--ink); border-bottom-color: var(--accent); }
+section.tab { display: none; }
+section.tab.on { display: block; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
+.card h2 { font-size: 14px; margin: 0 0 10px; }
+.hint { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.layers { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.layers button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.kbd-wrap { overflow-x: auto; padding-bottom: 4px; }
+.kbd { position: relative; margin: 4px auto; }
+.cap { position: absolute; border: 1px solid var(--key-edge); border-bottom-width: 3px; border-radius: 7px; background: var(--key);
+  display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; line-height: 1.15; padding: 2px; cursor: pointer;
+  white-space: pre-line; overflow: hidden; user-select: none; }
+.cap:hover { border-color: var(--accent); }
+.cap.sel { background: var(--sel); border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.cap.trns { color: var(--trns); }
+.cap.layer { color: var(--accent); font-weight: 600; }
+.picker .cats { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+.picker .cats button.on { border-color: var(--accent); color: var(--accent); }
+.grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.grid button { min-width: 48px; height: 40px; padding: 2px 6px; font-size: 11.5px; line-height: 1.1; white-space: pre-line; border-radius: 7px; }
+.grid button.cur { border-color: var(--accent); background: var(--sel); }
+.modbar { display: flex; gap: 12px; align-items: center; margin: 0 0 10px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.current { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+label.field { display: grid; grid-template-columns: 220px 1fr; align-items: center; gap: 12px; margin: 8px 0; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+textarea { width: 100%; min-height: 54px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.macro { margin-bottom: 12px; }
+.macro .name { font-weight: 600; margin-bottom: 4px; }
+.log { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; color: var(--muted); white-space: pre-wrap; max-height: 160px; overflow: auto; }
+.ok { color: var(--ok); } .warn { color: var(--warn); } .err { color: var(--err); }
+.blank { text-align: center; color: var(--muted); padding: 60px 0; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>NuPhy Air75 V2</h1>
+  <div class="status" id="status">Не підключено</div>
+  <button class="primary" id="connect">Підключити</button>
+</header>
+
+<main>
+  <div class="blank" id="blank">
+    <p>Підключи клавіатуру кабелем, постав перемикач режиму в положення дроту і натисни «Підключити».</p>
+    <p class="hint" id="support"></p>
+  </div>
+
+  <div id="app" hidden>
+    <nav class="tabs" id="tabs">
+      <button data-tab="keymap" class="on">Розкладка</button>
+      <button data-tab="wireless">Бездротовий зв'язок</button>
+      <button data-tab="lighting">Підсвітка</button>
+      <button data-tab="macros">Макроси</button>
+      <button data-tab="backup">Резервна копія</button>
+    </nav>
+
+    <section class="tab on" id="tab-keymap">
+      <div class="layers" id="layers"></div>
+      <div class="card kbd-wrap"><div class="kbd" id="kbd"></div></div>
+      <div class="card picker">
+        <div class="row" style="justify-content: space-between; margin-bottom: 10px;">
+          <div>Клавіша: <span class="current" id="cur">—</span></div>
+          <div class="row">
+            <input type="text" id="expr" placeholder="напр. LT(1,KC_SPC), LCTL(KC_C), 0x5223" size="30">
+            <button id="exprApply">Призначити</button>
+          </div>
+        </div>
+        <div class="cats" id="cats"></div>
+        <div class="modbar" id="modbar">
+          <span>Додати модифікатор:</span>
+          <label><input type="checkbox" data-mod="1"> Ctrl</label>
+          <label><input type="checkbox" data-mod="2"> Shift</label>
+          <label><input type="checkbox" data-mod="4"> Alt/Option</label>
+          <label><input type="checkbox" data-mod="8"> Win/Cmd</label>
+          <label><input type="checkbox" data-mod="16"> праві</label>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p class="hint">Вибери клавішу на схемі, потім код нижче. Зміна записується в клавіатуру одразу, як у VIA.</p>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-wireless">
+      <div class="card">
+        <h2>Перемикач Mac / Win</h2>
+        <div id="osLinkBox">
+          <label class="field">Положення Mac підключає до
+            <select id="osLinkMac"></select></label>
+          <label class="field">Положення Win підключає до
+            <select id="osLinkWin"></select></label>
+          <p class="hint">Працює, коли перемикач режиму стоїть на бездротовому зв'язку: при перемиканні Mac/Win і при ввімкненні клавіатура підключається до вибраного пристрою. «Не змінювати» — як у заводській прошивці. Fn+1/2/3/4 далі працюють як звичайно.</p>
+        </div>
+        <p class="warn" id="osLinkMissing" hidden>Ця прошивка не підтримує вибір пристрою для перемикача. Потрібна прошивка з форку dmytro-yevs/nuphy-air75v2-qmk.</p>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-lighting">
+      <div class="card">
+        <h2>Підсвітка клавіш</h2>
+        <label class="field">Яскравість <input type="range" id="rgbBright" min="0" max="255"></label>
+        <label class="field">Ефект <select id="rgbEffect"></select></label>
+        <label class="field">Швидкість ефекту <input type="range" id="rgbSpeed" min="0" max="255"></label>
+        <label class="field">Колір <input type="color" id="rgbColor"></label>
+        <p class="hint">Бокова підсвітка налаштовується з клавіатури (Fn+M+стрілки та сусідні клавіші).</p>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-macros">
+      <div class="card">
+        <h2>Макроси</h2>
+        <p class="hint" style="margin-top:0">Текст набирається як є. Спецкоманди: <code>{TAP:KC_ENT}</code> <code>{DOWN:KC_LCTL}</code> <code>{UP:KC_LCTL}</code> <code>{DELAY:100}</code>. Символ <code>{</code> пиши як <code>{{</code>.</p>
+        <div id="macroList"></div>
+        <div class="row"><button class="primary" id="macroSave">Записати макроси</button> <span class="hint" id="macroInfo"></span></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tab-backup">
+      <div class="card">
+        <h2>Резервна копія</h2>
+        <p class="hint" style="margin-top:0">Зберігає всі шари, макроси, налаштування перемикача Mac/Win і підсвітки у файл JSON. Нова прошивка скидає розкладку й макроси до заводських, тож зроби копію перед прошивкою і віднови її після.</p>
+        <div class="row" style="margin-top:10px">
+          <button class="primary" id="backupSave">Зберегти у файл</button>
+          <label><button id="backupLoadBtn">Відновити з файлу…</button><input type="file" id="backupFile" accept=".json,application/json" hidden></label>
+        </div>
+        <div class="log" id="backupLog"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+// ---------- Keyboard definition (from keyboards/nuphy/air75_v2/ansi, VIA JSON) ----------
+const VID = 0x19F5, PID = 0x3246, ROWS = 6, COLS = 17;
+// [row, col, x, y, w, h] in key units
+const KEYS = [[0,0,0,0,1,1],[0,1,1,0,1,1],[0,2,2,0,1,1],[0,3,3,0,1,1],[0,4,4,0,1,1],[0,5,5,0,1,1],[0,6,6,0,1,1],[0,7,7,0,1,1],[0,8,8,0,1,1],[0,9,9,0,1,1],[0,10,10,0,1,1],[0,11,11,0,1,1],[0,12,12,0,1,1],[2,14,13,0,1,1],[0,15,14,0,1,1],[0,14,15,0,1,1],
+[1,0,0,1,1,1],[1,1,1,1,1,1],[1,2,2,1,1,1],[1,3,3,1,1,1],[1,4,4,1,1,1],[1,5,5,1,1,1],[1,6,6,1,1,1],[1,7,7,1,1,1],[1,8,8,1,1,1],[1,9,9,1,1,1],[1,10,10,1,1,1],[1,11,11,1,1,1],[1,12,12,1,1,1],[1,13,13,1,2,1],[1,16,15,1,1,1],
+[2,0,0,2,1.5,1],[2,1,1.5,2,1,1],[2,2,2.5,2,1,1],[2,3,3.5,2,1,1],[2,4,4.5,2,1,1],[2,5,5.5,2,1,1],[2,6,6.5,2,1,1],[2,7,7.5,2,1,1],[2,8,8.5,2,1,1],[2,9,9.5,2,1,1],[2,10,10.5,2,1,1],[2,11,11.5,2,1,1],[2,12,12.5,2,1,1],[2,13,13.5,2,1.5,1],[2,16,15,2,1,1],
+[3,0,0,3,1.75,1],[3,1,1.75,3,1,1],[3,2,2.75,3,1,1],[3,3,3.75,3,1,1],[3,4,4.75,3,1,1],[3,5,5.75,3,1,1],[3,6,6.75,3,1,1],[3,7,7.75,3,1,1],[3,8,8.75,3,1,1],[3,9,9.75,3,1,1],[3,10,10.75,3,1,1],[3,11,11.75,3,1,1],[3,13,12.75,3,2.25,1],[1,15,15,3,1,1],
+[4,0,0,4,2.25,1],[4,2,2.25,4,1,1],[4,3,3.25,4,1,1],[4,4,4.25,4,1,1],[4,5,5.25,4,1,1],[4,6,6.25,4,1,1],[4,7,7.25,4,1,1],[4,8,8.25,4,1,1],[4,9,9.25,4,1,1],[4,10,10.25,4,1,1],[4,11,11.25,4,1,1],[4,13,12.25,4,1.75,1],[4,14,14,4,1,1],[2,15,15,4,1,1],
+[5,0,0,5,1.25,1],[5,1,1.25,5,1.25,1],[5,2,2.5,5,1.25,1],[5,6,3.75,5,6.25,1],[5,9,10,5,1,1],[5,10,11,5,1,1],[3,14,12,5,1,1],[5,13,13,5,1,1],[5,14,14,5,1,1],[5,15,15,5,1,1]];
+const LAYER_NAMES = ["Mac", "Mac Fn", "Win", "Win Fn", "Fn+M", "Шар 5", "Шар 6", "Шар 7"];
+const OS_LINK_OPTIONS = [["Не змінювати", 0], ["2.4G донгл", 1], ["Bluetooth 1", 2], ["Bluetooth 2", 3], ["Bluetooth 3", 4]];
+const RGB_EFFECTS = ["All Off","Solid Color","Gradient Up/Down","Gradient Left/Right","Breathing","Band Sat.","Band Val.","Pinwheel Sat.","Pinwheel Val.","Spiral Sat.","Spiral Val.","Cycle All","Cycle Left/Right","Cycle Up/Down","Rainbow Moving Chevron","Cycle Out/In","Cycle Out/In Dual","Cycle Pinwheel","Cycle Spiral","Dual Beacon","Rainbow Beacon","Rainbow Pinwheels","Raindrops","Jellybean Raindrops","Hue Breathing","Hue Pendulum","Hue Wave","Typing Heatmap","Digital Rain","Reactive Simple","Reactive","Reactive Wide","Reactive Multiwide","Reactive Cross","Reactive Multicross","Reactive Nexus","Reactive MultiNexus","Splash","MultiSplash","Solid Splash","Solid MultiSplash"];
+
+// ---------- Keycodes (values from quantum/keycodes.h of this firmware) ----------
+const KC = new Map();      // code -> {name, label}
+const BY_NAME = new Map(); // NAME -> code
+const CATS = [];           // [{title, items:[code]}]
+function def(cat, code, name, label, aliases = []) {
+  KC.set(code, { name, label: label ?? name.replace(/^KC_/, "") });
+  for (const n of [name, ...aliases]) { BY_NAME.set(n.toUpperCase(), code); BY_NAME.set(n.toUpperCase().replace(/^KC_/, ""), code); }
+  if (cat) cat.items.push(code);
+}
+function cat(title) { const c = { title, items: [] }; CATS.push(c); return c; }
+
+const cBasic = cat("Базові"), cNav = cat("Навігація та F"), cMods = cat("Модифікатори"), cMedia = cat("Медіа та система"),
+      cLayers = cat("Шари"), cNuphy = cat("NuPhy"), cLight = cat("Підсвітка"), cMacro = cat("Макроси"),
+      cMouse = cat("Миша"), cPad = cat("Цифровий блок"), cSpecial = cat("Спеціальні");
+
+def(cSpecial, 0x0000, "KC_NO", "✕", ["XXXXXXX"]);
+def(cSpecial, 0x0001, "KC_TRNS", "▽", ["KC_TRANSPARENT", "_______"]);
+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach((ch, i) => def(cBasic, 0x04 + i, "KC_" + ch, ch));
+"1234567890".split("").forEach((ch, i) => def(cBasic, 0x1E + i, "KC_" + ch, ch));
+[[0x28,"KC_ENT","Enter",["KC_ENTER"]],[0x29,"KC_ESC","Esc",["KC_ESCAPE"]],[0x2A,"KC_BSPC","Bksp",["KC_BACKSPACE"]],[0x2B,"KC_TAB","Tab"],
+ [0x2C,"KC_SPC","Space",["KC_SPACE"]],[0x2D,"KC_MINS","-",["KC_MINUS"]],[0x2E,"KC_EQL","=",["KC_EQUAL"]],[0x2F,"KC_LBRC","[",["KC_LEFT_BRACKET"]],
+ [0x30,"KC_RBRC","]",["KC_RIGHT_BRACKET"]],[0x31,"KC_BSLS","\\",["KC_BACKSLASH"]],[0x32,"KC_NUHS","# ~\nISO"],[0x33,"KC_SCLN",";",["KC_SEMICOLON"]],
+ [0x34,"KC_QUOT","'",["KC_QUOTE"]],[0x35,"KC_GRV","`",["KC_GRAVE"]],[0x36,"KC_COMM",",",["KC_COMMA"]],[0x37,"KC_DOT","."],[0x38,"KC_SLSH","/",["KC_SLASH"]],
+ [0x39,"KC_CAPS","Caps",["KC_CAPS_LOCK"]],[0x64,"KC_NUBS","\\ |\nISO"],[0x65,"KC_APP","Menu",["KC_APPLICATION"]]
+].forEach(([c, n, l, a]) => def(cBasic, c, n, l, a));
+for (let i = 0; i < 12; i++) def(cNav, 0x3A + i, "KC_F" + (i + 1), "F" + (i + 1));
+for (let i = 0; i < 12; i++) def(cNav, 0x68 + i, "KC_F" + (i + 13), "F" + (i + 13));
+[[0x46,"KC_PSCR","PrtSc",["KC_PRINT_SCREEN"]],[0x47,"KC_SCRL","ScrLk",["KC_SCROLL_LOCK"]],[0x48,"KC_PAUS","Pause",["KC_PAUSE"]],[0x49,"KC_INS","Ins",["KC_INSERT"]],
+ [0x4A,"KC_HOME","Home"],[0x4B,"KC_PGUP","PgUp",["KC_PAGE_UP"]],[0x4C,"KC_DEL","Del",["KC_DELETE"]],[0x4D,"KC_END","End"],[0x4E,"KC_PGDN","PgDn",["KC_PAGE_DOWN"]],
+ [0x4F,"KC_RGHT","→",["KC_RIGHT"]],[0x50,"KC_LEFT","←"],[0x51,"KC_DOWN","↓"],[0x52,"KC_UP","↑"]
+].forEach(([c, n, l, a]) => def(cNav, c, n, l, a));
+[[0x53,"KC_NUM","Num\nLock",["KC_NUM_LOCK"]],[0x54,"KC_PSLS","KP /"],[0x55,"KC_PAST","KP *"],[0x56,"KC_PMNS","KP -"],[0x57,"KC_PPLS","KP +"],[0x58,"KC_PENT","KP\nEnter"],
+ [0x59,"KC_P1","KP 1"],[0x5A,"KC_P2","KP 2"],[0x5B,"KC_P3","KP 3"],[0x5C,"KC_P4","KP 4"],[0x5D,"KC_P5","KP 5"],[0x5E,"KC_P6","KP 6"],[0x5F,"KC_P7","KP 7"],
+ [0x60,"KC_P8","KP 8"],[0x61,"KC_P9","KP 9"],[0x62,"KC_P0","KP 0"],[0x63,"KC_PDOT","KP ."],[0x67,"KC_PEQL","KP ="]
+].forEach(([c, n, l, a]) => def(cPad, c, n, l, a));
+for (let i = 0; i < 9; i++) def(cSpecial, 0x87 + i, "KC_INT" + (i + 1), "Intl " + (i + 1));
+for (let i = 0; i < 9; i++) def(cSpecial, 0x90 + i, "KC_LNG" + (i + 1), "Lang " + (i + 1));
+[[0xE0,"KC_LCTL","Ctrl",["KC_LEFT_CTRL"]],[0xE1,"KC_LSFT","Shift",["KC_LEFT_SHIFT"]],[0xE2,"KC_LALT","Alt\nOpt",["KC_LEFT_ALT","KC_LOPT"]],[0xE3,"KC_LGUI","Win\nCmd",["KC_LEFT_GUI","KC_LCMD"]],
+ [0xE4,"KC_RCTL","R Ctrl",["KC_RIGHT_CTRL"]],[0xE5,"KC_RSFT","R Shift",["KC_RIGHT_SHIFT"]],[0xE6,"KC_RALT","R Alt\nOpt",["KC_RIGHT_ALT","KC_ROPT"]],[0xE7,"KC_RGUI","R Win\nCmd",["KC_RIGHT_GUI","KC_RCMD"]]
+].forEach(([c, n, l, a]) => def(cMods, c, n, l, a));
+[[0xA5,"KC_PWR","Power"],[0xA6,"KC_SLEP","Sleep"],[0xA7,"KC_WAKE","Wake"],[0xA8,"KC_MUTE","Mute"],[0xA9,"KC_VOLU","Vol +"],[0xAA,"KC_VOLD","Vol −"],
+ [0xAB,"KC_MNXT","Next"],[0xAC,"KC_MPRV","Prev"],[0xAD,"KC_MSTP","Stop"],[0xAE,"KC_MPLY","Play"],[0xAF,"KC_MSEL","Media\nSelect"],[0xB0,"KC_EJCT","Eject"],
+ [0xB1,"KC_MAIL","Mail"],[0xB2,"KC_CALC","Calc"],[0xB3,"KC_MYCM","My\nComp"],[0xB4,"KC_WSCH","Web\nSearch"],[0xB5,"KC_WHOM","Web\nHome"],[0xB6,"KC_WBAK","Web\nBack"],
+ [0xB7,"KC_WFWD","Web\nFwd"],[0xB8,"KC_WSTP","Web\nStop"],[0xB9,"KC_WREF","Web\nRefresh"],[0xBA,"KC_WFAV","Web\nFav"],[0xBB,"KC_MFFD","FFwd"],[0xBC,"KC_MRWD","Rewind"],
+ [0xBD,"KC_BRIU","Bright +"],[0xBE,"KC_BRID","Bright −"],[0xBF,"KC_CPNL","Control\nPanel"],[0xC0,"KC_ASST","Assist"],[0xC1,"KC_MCTL","Mission\nCtrl"],[0xC2,"KC_LPAD","Launch\npad"]
+].forEach(([c, n, l]) => def(cMedia, c, n, l));
+[[0xCD,"KC_MS_U","Mouse ↑"],[0xCE,"KC_MS_D","Mouse ↓"],[0xCF,"KC_MS_L","Mouse ←"],[0xD0,"KC_MS_R","Mouse →"],[0xD1,"KC_BTN1","Click 1"],[0xD2,"KC_BTN2","Click 2"],
+ [0xD3,"KC_BTN3","Click 3"],[0xD4,"KC_BTN4","Click 4"],[0xD5,"KC_BTN5","Click 5"],[0xD9,"KC_WH_U","Wheel ↑"],[0xDA,"KC_WH_D","Wheel ↓"],[0xDB,"KC_WH_L","Wheel ←"],
+ [0xDC,"KC_WH_R","Wheel →"],[0xDD,"KC_ACL0","Accel 0"],[0xDE,"KC_ACL1","Accel 1"],[0xDF,"KC_ACL2","Accel 2"]
+].forEach(([c, n, l]) => def(cMouse, c, n, l));
+// NuPhy keyboard keycodes: enum custom_keycodes in ansi.h, starting at QK_KB_0
+const NUPHY = [["RF_DFU","RF\nDFU"],["LNK_USB","Link\nUSB"],["LNK_RF","Link\n2.4G"],["LNK_BLE1","Link\nBT1"],["LNK_BLE2","Link\nBT2"],["LNK_BLE3","Link\nBT3"],
+  ["MAC_TASK","Mac\nTask"],["MAC_SEARCH","Mac\nSearch"],["MAC_VOICE","Mac\nVoice"],["MAC_CONSOLE","Mac\nConsole"],["MAC_PRT","Print\nWhole"],["MAC_PRTA","Print\nArea"],
+  ["SIDE_VAI","Side\nLight+"],["SIDE_VAD","Side\nLight−"],["SIDE_MOD","Side\nMode"],["SIDE_HUI","Side\nColor"],["SIDE_SPI","Side\nFast"],["SIDE_SPD","Side\nSlow"],
+  ["DEV_RESET","Dev\nReset"],["SLEEP_MODE","Sleep\nMode"],["BAT_SHOW","Bat\nShow"],["MAC_DND","Mac\nDND"],["BAT_NUM","Bat\nNum"],["RGB_TEST","RGB\nTest"]];
+NUPHY.forEach(([n, l], i) => def(cNuphy, 0x7E00 + i, n, l));
+["RGB_TOG","RGB_MOD","RGB_RMOD","RGB_HUI","RGB_HUD","RGB_SAI","RGB_SAD","RGB_VAI","RGB_VAD","RGB_SPI","RGB_SPD"].forEach((n, i) =>
+  def(cLight, 0x7820 + i, n, ["RGB\nOn/Off","RGB\nMode+","RGB\nMode−","Hue +","Hue −","Sat +","Sat −","Bright +","Bright −","Speed +","Speed −"][i]));
+["BL_ON","BL_OFF","BL_TOGG","BL_DOWN","BL_UP","BL_STEP","BL_BRTG"].forEach((n, i) =>
+  def(cLight, 0x7800 + i, n, ["BL On","BL Off","BL\nToggle","BL −","BL +","BL\nStep","BL\nBreath"][i]));
+def(cSpecial, 0x7C16, "QK_GESC", "Esc `", ["KC_GESC", "QK_GRAVE_ESCAPE"]);
+def(cSpecial, 0x7C00, "QK_BOOT", "Boot\nloader", ["QK_BOOTLOADER", "RESET"]);
+def(cSpecial, 0x7C03, "EE_CLR", "Clear\nEEPROM", ["QK_CLEAR_EEPROM"]);
+
+const LAYER_FN = { TO: 0x5200, MO: 0x5220, DF: 0x5240, TG: 0x5260, OSL: 0x5280, TT: 0x52C0 };
+const MOD_NAMES = { 1: "LCTL", 2: "LSFT", 4: "LALT", 8: "LGUI", 0x11: "RCTL", 0x12: "RSFT", 0x14: "RALT", 0x18: "RGUI" };
+const MOD_SYM = m => (m & 1 ? "⌃" : "") + (m & 2 ? "⇧" : "") + (m & 4 ? "⌥" : "") + (m & 8 ? "⌘" : "") + (m & 0x10 ? "ʳ" : "");
+let macroCount = 16;
+
+function basicName(c) { return KC.get(c)?.name ?? hex(c); }
+function basicLabel(c) { return KC.get(c)?.label ?? hex(c); }
+function hex(c) { return "0x" + c.toString(16).toUpperCase().padStart(4, "0"); }
+function modsExpr(m, inner) {
+  const right = m & 0x10, out = [];
+  for (const b of [1, 2, 4, 8]) if (m & b) out.push(MOD_NAMES[b | right]);
+  return out.reduceRight((acc, n) => `${n}(${acc})`, inner);
+}
+function modsArg(m) {
+  const right = m & 0x10, out = [];
+  for (const b of [1, 2, 4, 8]) if (m & b) out.push("MOD_" + MOD_NAMES[b | right]);
+  return out.join("|") || "0";
+}
+function describe(c) {  // -> {name, label, kind}
+  if (KC.has(c)) return { ...KC.get(c), kind: c === 1 ? "trns" : "" };
+  for (const [fn, base] of Object.entries(LAYER_FN)) if (c >= base && c < base + 32) return { name: `${fn}(${c - base})`, label: `${fn}(${c - base})`, kind: "layer" };
+  if (c >= 0x7700 && c < 0x7720) return { name: `QK_MACRO_${c - 0x7700}`, label: `M${c - 0x7700}`, kind: "" };
+  if (c >= 0x52A0 && c < 0x52C0) return { name: `OSM(${modsArg(c & 0x1F)})`, label: `OSM\n${MOD_SYM(c & 0x1F)}`, kind: "" };
+  if (c >= 0x0100 && c < 0x2000) { const m = (c >> 8) & 0x1F, k = c & 0xFF; return { name: modsExpr(m, basicName(k)), label: MOD_SYM(m) + basicLabel(k), kind: "" }; }
+  if (c >= 0x2000 && c < 0x4000) { const m = (c >> 8) & 0x1F, k = c & 0xFF; return { name: `MT(${modsArg(m)},${basicName(k)})`, label: `${basicLabel(k)}\n${MOD_SYM(m)} hold`, kind: "" }; }
+  if (c >= 0x4000 && c < 0x5000) { const l = (c >> 8) & 0xF, k = c & 0xFF; return { name: `LT(${l},${basicName(k)})`, label: `${basicLabel(k)}\nL${l} hold`, kind: "layer" }; }
+  return { name: hex(c), label: hex(c), kind: "" };
+}
+
+// Parse "KC_A", "A", "MO(1)", "LT(1,KC_SPC)", "MT(MOD_LCTL|MOD_LSFT,KC_A)", "LCTL(LSFT(KC_A))", "M3", "0x1234"
+function parseKeycode(src) {
+  let s = src.trim().toUpperCase().replace(/\s+/g, "");
+  let pos = 0;
+  const peek = () => s[pos], eat = ch => { if (s[pos] !== ch) throw new Error(`очікувалось «${ch}» у позиції ${pos + 1}`); pos++; };
+  function ident() { const m = /^[A-Z0-9_]+/.exec(s.slice(pos)); if (!m) throw new Error(`незрозуміло з позиції ${pos + 1}`); pos += m[0].length; return m[0]; }
+  function num() { const t = ident(); const v = Number(t.startsWith("0X") ? parseInt(t.slice(2), 16) : t); if (!Number.isInteger(v)) throw new Error(`«${t}» не число`); return v; }
+  function mods() {
+    let m = 0;
+    do {
+      if (peek() === "|") pos++;
+      const t = ident().replace(/^MOD_/, "");
+      const e = Object.entries(MOD_NAMES).find(([, n]) => n === t || n.replace("GUI", "CMD") === t || n.replace("ALT", "OPT") === t);
+      if (!e) throw new Error(`невідомий модифікатор «${t}»`);
+      m |= Number(e[0]);
+    } while (peek() === "|");
+    return m;
+  }
+  function expr() {
+    if (s.startsWith("0X", pos)) { const v = num(); if (v > 0xFFFF) throw new Error("код більший за 0xFFFF"); return v; }
+    const id = ident();
+    if (peek() === "(") {
+      pos++;
+      let v;
+      if (id in LAYER_FN) { const l = num(); if (l > 31) throw new Error("номер шару до 31"); v = LAYER_FN[id] + l; }
+      else if (id === "LT") { const l = num(); eat(","); const k = expr(); if (l > 15 || k > 0xFF) throw new Error("LT: шар до 15 і базова клавіша"); v = 0x4000 | (l << 8) | k; }
+      else if (id === "MT") { const m = mods(); eat(","); const k = expr(); if (k > 0xFF) throw new Error("MT: лише базова клавіша"); v = 0x2000 | (m << 8) | k; }
+      else if (id === "OSM") { v = 0x52A0 | mods(); }
+      else {
+        const e = Object.entries(MOD_NAMES).find(([, n]) => n === id || n.replace("GUI", "CMD") === id || n.replace("ALT", "OPT") === id)
+              ?? (({ C: [1], S: [2], A: [4], G: [8] })[id] ? [String(({ C: 1, S: 2, A: 4, G: 8 })[id])] : null);
+        if (!e) throw new Error(`невідома функція «${id}»`);
+        const k = expr();
+        if (k > 0x1FFF) throw new Error("модифікатор можна додати лише до базової клавіші");
+        v = k | (Number(e[0]) << 8);
+      }
+      eat(")");
+      return v;
+    }
+    if (BY_NAME.has(id)) return BY_NAME.get(id);
+    let m;
+    if ((m = /^(?:QK_MACRO_|MACRO|M)(\d+)$/.exec(id))) return 0x7700 + Number(m[1]);
+    throw new Error(`невідома клавіша «${id}»`);
+  }
+  const v = expr();
+  if (pos !== s.length) throw new Error(`зайве після позиції ${pos}`);
+  return v;
+}
+
+// ---------- VIA raw HID ----------
+let dev = null, pending = null, busy = Promise.resolve();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function onReport(e) {
+  const data = new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength);
+  if (pending) { const p = pending; pending = null; p.resolve(data.slice()); }
+}
+function cmd(bytes) {   // serialised request/response
+  const run = async () => {
+    if (!dev) throw new Error("клавіатуру не підключено");
+    const out = new Uint8Array(32); out.set(bytes);
+    const resp = new Promise((resolve, reject) => {
+      pending = { resolve };
+      setTimeout(() => { if (pending) { pending = null; reject(new Error(`немає відповіді на команду 0x${bytes[0].toString(16)}`)); } }, 1000);
+    });
+    await dev.sendReport(0, out);
+    const r = await resp;
+    if (r[0] !== bytes[0]) throw new Error(`відповідь 0x${r[0].toString(16)} на команду 0x${bytes[0].toString(16)}`);
+    return r;
+  };
+  const p = busy.then(run, run);
+  busy = p.catch(() => {});
+  return p;
+}
+const via = {
+  protocol: async () => { const r = await cmd([0x01]); return (r[1] << 8) | r[2]; },
+  layerCount: async () => (await cmd([0x11]))[1],
+  async readKeymap(layers) {
+    const total = layers * ROWS * COLS * 2, buf = new Uint8Array(total);
+    for (let off = 0; off < total; off += 28) {
+      const size = Math.min(28, total - off);
+      const r = await cmd([0x12, off >> 8, off & 0xFF, size]);
+      buf.set(r.slice(4, 4 + size), off);
+    }
+    const km = [];
+    for (let l = 0; l < layers; l++) { km.push([]); for (let r = 0; r < ROWS; r++) { km[l].push([]); for (let c = 0; c < COLS; c++) { const o = ((l * ROWS + r) * COLS + c) * 2; km[l][r].push((buf[o] << 8) | buf[o + 1]); } } }
+    return km;
+  },
+  setKey: (l, r, c, code) => cmd([0x05, l, r, c, code >> 8, code & 0xFF]),
+  async customGet(ch, id, n = 1) { const r = await cmd([0x08, ch, id]); return r[0] === 0xFF ? null : Array.from(r.slice(3, 3 + n)); },
+  async customSet(ch, id, vals) { const r = await cmd([0x07, ch, id, ...vals]); return r[0] !== 0xFF; },
+  customSave: ch => cmd([0x09, ch]),
+  macroCount: async () => (await cmd([0x0C]))[1],
+  macroSize: async () => { const r = await cmd([0x0D]); return (r[1] << 8) | r[2]; },
+  async readMacros(size) {
+    const buf = new Uint8Array(size);
+    for (let off = 0; off < size; off += 28) { const n = Math.min(28, size - off); const r = await cmd([0x0E, off >> 8, off & 0xFF, n]); buf.set(r.slice(4, 4 + n), off); }
+    return buf;
+  },
+  async writeMacros(buf) {
+    for (let off = 0; off < buf.length; off += 28) { const n = Math.min(28, buf.length - off); await cmd([0x0F, off >> 8, off & 0xFF, n, ...buf.slice(off, off + n)]); }
+  },
+};
+
+// ---------- State & UI ----------
+const $ = id => document.getElementById(id);
+const st = { layers: 0, keymap: null, layer: 0, sel: null, cat: 0, osLink: false, macroSize: 0 };
+function setStatus(t, cls = "") { $("status").textContent = t; $("status").className = "status " + cls; }
+
+async function connect(device) {
+  try {
+    if (!device) {
+      const list = await navigator.hid.requestDevice({ filters: [{ vendorId: VID, productId: PID, usagePage: 0xFF60, usage: 0x61 }] });
+      device = list[0];
+      if (!device) return;
+    }
+    if (!device.opened) await device.open();
+    dev = device;
+    dev.addEventListener("inputreport", onReport);
+    setStatus("Зчитую налаштування…");
+    const proto = await via.protocol();
+    st.layers = await via.layerCount();
+    st.keymap = await via.readKeymap(st.layers);
+    macroCount = await via.macroCount();
+    st.macroSize = await via.macroSize();
+    const mac = await via.customGet(0, 1), win = await via.customGet(0, 2);
+    st.osLink = mac !== null && win !== null;
+    $("osLinkBox").hidden = !st.osLink; $("osLinkMissing").hidden = st.osLink;
+    if (st.osLink) { $("osLinkMac").value = mac[0]; $("osLinkWin").value = win[0]; }
+    await loadLighting();
+    await loadMacros();
+    $("blank").hidden = true; $("app").hidden = false;
+    $("connect").textContent = "Відключити";
+    setStatus(`Підключено · VIA ${proto} · шарів ${st.layers} · макросів ${macroCount}` + (st.osLink ? " · прошивка з вибором пристрою" : " · заводська прошивка"), "ok");
+    renderLayers(); renderKeyboard(); renderPicker();
+  } catch (e) {
+    setStatus("Помилка: " + e.message, "err");
+  }
+}
+async function disconnect() {
+  if (dev) { dev.removeEventListener("inputreport", onReport); try { await dev.close(); } catch {} }
+  dev = null; $("app").hidden = true; $("blank").hidden = false; $("connect").textContent = "Підключити"; setStatus("Не підключено");
+}
+
+function renderLayers() {
+  const box = $("layers"); box.innerHTML = "";
+  for (let l = 0; l < st.layers; l++) {
+    const b = document.createElement("button");
+    b.textContent = `${l} · ${LAYER_NAMES[l] ?? "Шар " + l}`;
+    b.className = l === st.layer ? "on" : "";
+    b.onclick = () => { st.layer = l; renderLayers(); renderKeyboard(); renderPicker(); };
+    box.appendChild(b);
+  }
+}
+function renderKeyboard() {
+  const u = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--u")), gap = 4;
+  const kbd = $("kbd"); kbd.innerHTML = "";
+  kbd.style.width = 16 * u + "px"; kbd.style.height = 6 * u + "px";
+  for (const [r, c, x, y, w, h] of KEYS) {
+    const code = st.keymap[st.layer][r][c], d = describe(code);
+    const el = document.createElement("div");
+    el.className = "cap " + d.kind + (st.sel && st.sel[0] === r && st.sel[1] === c ? " sel" : "");
+    Object.assign(el.style, { left: x * u + "px", top: y * u + "px", width: w * u - gap + "px", height: h * u - gap + "px" });
+    el.textContent = d.label; el.title = `${d.name}  (${hex(code)})  · рядок ${r}, стовпець ${c}`;
+    el.onclick = () => { st.sel = [r, c]; renderKeyboard(); renderPicker(); };
+    kbd.appendChild(el);
+  }
+}
+function selectedCode() { return st.sel ? st.keymap[st.layer][st.sel[0]][st.sel[1]] : null; }
+function renderPicker() {
+  const cur = selectedCode();
+  $("cur").textContent = cur === null ? "— (вибери клавішу на схемі)" : `${describe(cur).name}  ${hex(cur)}`;
+  const cats = $("cats"); cats.innerHTML = "";
+  CATS.forEach((c, i) => { const b = document.createElement("button"); b.textContent = c.title; b.className = i === st.cat ? "on" : ""; b.onclick = () => { st.cat = i; renderPicker(); }; cats.appendChild(b); });
+  const grid = $("grid"); grid.innerHTML = "";
+  const c = CATS[st.cat];
+  $("modbar").hidden = !["Базові", "Навігація та F", "Цифровий блок"].includes(c.title);
+  let items = c.items;
+  if (c.title === "Шари") items = Object.values(LAYER_FN).flatMap(base => Array.from({ length: st.layers }, (_, l) => base + l));
+  if (c.title === "Макроси") items = Array.from({ length: macroCount }, (_, i) => 0x7700 + i);
+  for (const code of items) {
+    const b = document.createElement("button"), d = describe(code);
+    b.textContent = d.label; b.title = `${d.name}  ${hex(code)}`;
+    if (code === cur) b.className = "cur";
+    b.onclick = () => assign(withMods(code));
+    grid.appendChild(b);
+  }
+}
+function withMods(code) {
+  if ($("modbar").hidden || code > 0xFF) return code;
+  let m = 0; document.querySelectorAll("#modbar input:checked").forEach(i => m |= Number(i.dataset.mod));
+  if (!(m & 0xF)) return code;
+  return code | (m << 8);
+}
+async function assign(code) {
+  if (!st.sel) { setStatus("Спершу вибери клавішу на схемі", "warn"); return; }
+  const [r, c] = st.sel, l = st.layer;
+  try {
+    await via.setKey(l, r, c, code);
+    st.keymap[l][r][c] = code;
+    setStatus(`Шар ${l}, клавіша [${r},${c}] → ${describe(code).name}`, "ok");
+    renderKeyboard(); renderPicker();
+  } catch (e) { setStatus("Не записано: " + e.message, "err"); }
+}
+
+// ---------- Wireless ----------
+for (const id of ["osLinkMac", "osLinkWin"]) {
+  const sel = $(id);
+  for (const [t, v] of OS_LINK_OPTIONS) sel.add(new Option(t, v));
+  sel.onchange = async () => {
+    try {
+      const ok = await via.customSet(0, id === "osLinkMac" ? 1 : 2, [Number(sel.value)]);
+      if (!ok) throw new Error("прошивка відхилила значення");
+      await via.customSave(0);
+      setStatus("Збережено: " + sel.selectedOptions[0].text, "ok");
+    } catch (e) { setStatus("Не збережено: " + e.message, "err"); }
+  };
+}
+
+// ---------- Lighting (VIA channel 3 = QMK RGB matrix) ----------
+RGB_EFFECTS.forEach((n, i) => $("rgbEffect").add(new Option(n, i)));
+function hsvToHex(h, s) { h = h / 255 * 360; s /= 255; const f = n => { const k = (n + h / 60) % 6; return 1 - s * Math.max(0, Math.min(k, 4 - k, 1)); }; return "#" + [f(5), f(3), f(1)].map(v => Math.round(v * 255).toString(16).padStart(2, "0")).join(""); }
+function hexToHs(hx) { const [r, g, b] = [1, 3, 5].map(i => parseInt(hx.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0;
+  if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; return [Math.round(h / 360 * 255), Math.round(mx ? d / mx * 255 : 0)]; }
+async function loadLighting() {
+  const b = await via.customGet(3, 1), e = await via.customGet(3, 2), s = await via.customGet(3, 3), c = await via.customGet(3, 4, 2);
+  if (b) $("rgbBright").value = b[0];
+  if (e) $("rgbEffect").value = e[0];
+  if (s) $("rgbSpeed").value = s[0];
+  if (c) $("rgbColor").value = hsvToHex(c[0], c[1]);
+}
+async function setLight(id, vals) { try { await via.customSet(3, id, vals); await via.customSave(3); } catch (e) { setStatus("Підсвітка: " + e.message, "err"); } }
+$("rgbBright").onchange = () => setLight(1, [Number($("rgbBright").value)]);
+$("rgbEffect").onchange = () => setLight(2, [Number($("rgbEffect").value)]);
+$("rgbSpeed").onchange = () => setLight(3, [Number($("rgbSpeed").value)]);
+$("rgbColor").onchange = () => setLight(4, hexToHs($("rgbColor").value));
+
+// ---------- Macros (QMK dynamic macro buffer: NUL-separated, SS_QMK_PREFIX=1, TAP=1 DOWN=2 UP=3 DELAY=4 "ms|") ----------
+function decodeMacros(buf, count) {
+  const out = []; let i = 0;
+  for (let m = 0; m < count; m++) {
+    let s = "";
+    while (i < buf.length && buf[i] !== 0) {
+      const b = buf[i++];
+      if (b === 1) {
+        const op = buf[i++];
+        if (op >= 1 && op <= 3) { const k = buf[i++]; s += `{${["", "TAP", "DOWN", "UP"][op]}:${basicName(k)}}`; }
+        else if (op === 4) { let n = ""; while (i < buf.length && buf[i] !== 0x7C && buf[i] !== 0) n += String.fromCharCode(buf[i++]); i++; s += `{DELAY:${n}}`; }
+      } else s += b === 0x7B ? "{{" : String.fromCharCode(b);
+    }
+    i++; out.push(s);
+  }
+  return out;
+}
+function encodeMacro(s) {
+  const out = []; let i = 0;
+  while (i < s.length) {
+    if (s.startsWith("{{", i)) { out.push(0x7B); i += 2; continue; }
+    if (s[i] === "{") {
+      const end = s.indexOf("}", i); if (end < 0) throw new Error("незакрита «{»");
+      const [op, arg = ""] = s.slice(i + 1, end).split(":"); const OP = op.trim().toUpperCase();
+      if (OP === "DELAY") { const n = parseInt(arg, 10); if (!(n >= 0 && n <= 9999)) throw new Error("DELAY від 0 до 9999"); out.push(1, 4, ...String(n).split("").map(ch => ch.charCodeAt(0)), 0x7C); }
+      else if (["TAP", "DOWN", "UP"].includes(OP)) { const k = parseKeycode(arg); if (k < 1 || k > 0xFF) throw new Error(`${arg}: у макросі лише базові клавіші`); out.push(1, { TAP: 1, DOWN: 2, UP: 3 }[OP], k); }
+      else throw new Error(`невідома команда {${op}}`);
+      i = end + 1; continue;
+    }
+    const code = s.charCodeAt(i);
+    if (code === 10) out.push(10); else if (code < 0x20 || code > 0x7E) throw new Error(`символ «${s[i]}» не підтримується (лише ASCII)`); else out.push(code);
+    i++;
+  }
+  return out;
+}
+async function loadMacros() {
+  const buf = await via.readMacros(st.macroSize);
+  const list = $("macroList"); list.innerHTML = "";
+  decodeMacros(buf, macroCount).forEach((s, i) => {
+    const d = document.createElement("div"); d.className = "macro";
+    d.innerHTML = `<div class="name">M${i}</div>`;
+    const t = document.createElement("textarea"); t.value = s; t.id = "macro" + i; d.appendChild(t); list.appendChild(d);
+  });
+  $("macroInfo").textContent = `Буфер: ${st.macroSize} байт`;
+}
+function buildMacroBuffer(strings) {
+  const bytes = [];
+  strings.forEach((s, i) => { try { bytes.push(...encodeMacro(s), 0); } catch (e) { throw new Error(`M${i}: ${e.message}`); } });
+  if (bytes.length > st.macroSize) throw new Error(`макроси займають ${bytes.length} байт, а місця ${st.macroSize}`);
+  const buf = new Uint8Array(st.macroSize); buf.set(bytes); return buf;
+}
+$("macroSave").onclick = async () => {
+  try {
+    const buf = buildMacroBuffer(Array.from({ length: macroCount }, (_, i) => $("macro" + i).value));
+    await via.writeMacros(buf);
+    setStatus("Макроси записано", "ok");
+  } catch (e) { setStatus("Макроси: " + e.message, "err"); }
+};
+
+// ---------- Backup ----------
+function log(t, cls = "") { const p = document.createElement("div"); p.textContent = t; p.className = cls; $("backupLog").appendChild(p); }
+$("backupSave").onclick = async () => {
+  try {
+    const backup = {
+      format: "nuphy-air75v2-backup", version: 1, created: new Date().toISOString(),
+      layers: st.layers, keys: await via.readKeymap(st.layers),
+      macros: Array.from(await via.readMacros(st.macroSize)),
+      os_link: st.osLink ? { mac: (await via.customGet(0, 1))[0], win: (await via.customGet(0, 2))[0] } : null,
+      rgb_matrix: { brightness: (await via.customGet(3, 1))?.[0], effect: (await via.customGet(3, 2))?.[0], speed: (await via.customGet(3, 3))?.[0], color: await via.customGet(3, 4, 2) },
+    };
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: "application/json" }));
+    a.download = `air75v2-backup-${backup.created.slice(0, 19).replace(/[:T]/g, "-")}.json`;
+    a.click();
+    log(`Збережено: ${a.download}`, "ok");
+  } catch (e) { log("Помилка: " + e.message, "err"); }
+};
+$("backupLoadBtn").onclick = () => $("backupFile").click();
+$("backupFile").onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = "";
+  if (!f) return;
+  try {
+    const b = JSON.parse(await f.text());
+    if (!Array.isArray(b.keys)) throw new Error("у файлі немає розкладки (keys)");
+    if (!confirm(`Відновити з ${f.name}? Поточна розкладка${b.macros ? ", макроси" : ""} будуть перезаписані.`)) return;
+    let changed = 0;
+    const layers = Math.min(st.layers, b.keys.length);
+    for (let l = 0; l < layers; l++) for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const code = b.keys[l]?.[r]?.[c];
+      if (Number.isInteger(code) && code !== st.keymap[l][r][c]) { await via.setKey(l, r, c, code); st.keymap[l][r][c] = code; changed++; }
+    }
+    log(`Розкладка: змінено клавіш ${changed}`, "ok");
+    if (Array.isArray(b.macros)) {
+      const buf = new Uint8Array(st.macroSize); buf.set(b.macros.slice(0, st.macroSize)); buf[st.macroSize - 1] = 0;
+      await via.writeMacros(buf); await loadMacros(); log("Макроси відновлено", "ok");
+    }
+    if (b.os_link && st.osLink) {
+      await via.customSet(0, 1, [b.os_link.mac]); await via.customSet(0, 2, [b.os_link.win]); await via.customSave(0);
+      $("osLinkMac").value = b.os_link.mac; $("osLinkWin").value = b.os_link.win; log("Перемикач Mac/Win відновлено", "ok");
+    }
+    if (b.rgb_matrix) {
+      const r = b.rgb_matrix;
+      if (Number.isInteger(r.brightness)) await via.customSet(3, 1, [r.brightness]);
+      if (Number.isInteger(r.effect)) await via.customSet(3, 2, [r.effect]);
+      if (Number.isInteger(r.speed)) await via.customSet(3, 3, [r.speed]);
+      if (Array.isArray(r.color)) await via.customSet(3, 4, r.color);
+      await via.customSave(3); await loadLighting(); log("Підсвітку відновлено", "ok");
+    }
+    renderKeyboard(); renderPicker();
+  } catch (e) { log("Помилка: " + e.message, "err"); }
+};
+
+// ---------- Wiring ----------
+$("tabs").onclick = e => {
+  const t = e.target.dataset.tab; if (!t) return;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + t));
+};
+$("connect").onclick = () => dev ? disconnect() : connect();
+$("exprApply").onclick = () => { try { assign(parseKeycode($("expr").value)); } catch (e) { setStatus("Код: " + e.message, "err"); } };
+$("expr").onkeydown = e => { if (e.key === "Enter") $("exprApply").click(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") { st.sel = null; if (st.keymap) { renderKeyboard(); renderPicker(); } } });
+
+if (!("hid" in navigator)) {
+  $("connect").disabled = true;
+  $("support").innerHTML = "Цей браузер не підтримує WebHID. Відкрий сторінку в Chrome, Edge, Brave або Opera на комп'ютері.";
+} else {
+  navigator.hid.addEventListener("disconnect", e => { if (e.device === dev) disconnect(); });
+  navigator.hid.getDevices().then(list => { const d = list.find(d => d.vendorId === VID && d.productId === PID && d.collections.some(c => c.usagePage === 0xFF60)); if (d) connect(d); });
+}
+</script>
+</body>
+</html>
