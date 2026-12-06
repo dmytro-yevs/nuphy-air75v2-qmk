@@ -37,6 +37,11 @@ jobs:
       - name: Build via keymap
         run: make nuphy/air75_v2/ansi:via
 
+      - name: Memory usage
+        run: |
+          arm-none-eabi-size -A .build/nuphy_air75_v2_ansi_via.elf | grep -E "^(\.text|\.data|\.bss|\.mstack|\.pstack|\.ram0_init|\.ram0|\.heap)|Total"
+          arm-none-eabi-size .build/nuphy_air75_v2_ansi_via.elf
+
       - name: Collect files
         run: |
           mkdir -p out
