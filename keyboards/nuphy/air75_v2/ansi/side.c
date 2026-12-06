@@ -767,6 +767,7 @@ void device_reset_init(void) {
     user_config.ee_side_rgb             = side_rgb;
     user_config.ee_side_colour          = side_colour;
     user_config.sleep_enable            = true;
+    user_config.os_link                 = OS_LINK_KEEP;
     eeconfig_update_user_datablock(&user_config);
 }
 

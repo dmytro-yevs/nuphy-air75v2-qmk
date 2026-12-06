@@ -228,7 +228,87 @@ void break_all_key(void) {
 
     memset(bitkb_report_buf, 0, sizeof(bitkb_report_buf));
     memset(bytekb_report_buf, 0, sizeof(bytekb_report_buf));
+
+    /* Keys queued while the link was down belong to the state just cleared. */
+    rf_wake_queue_clear();
 }
+
+_Static_assert(offsetof(user_config_t, os_link) < EECONFIG_USER_DATA_SIZE, "os_link must be inside the persisted user datablock");
+
+static uint8_t os_link_get(uint8_t sys_sw_state) {
+    return (sys_sw_state == SYS_SW_MAC) ? (user_config.os_link & 0x0F) : (user_config.os_link >> 4);
+}
+
+/**
+ * @brief  Connect to the link chosen for this Mac/Win switch position.
+ * @note   Does nothing in wired mode or when the position is set to OS_LINK_KEEP.
+ *         Same steps as a short press of LNK_RF / LNK_BLE1..3.
+ */
+void os_link_apply(uint8_t sys_sw_state) {
+    uint8_t target = os_link_get(sys_sw_state);
+
+    if (target == OS_LINK_KEEP || target > OS_LINK_MAX) return;
+    if (dev_info.link_mode == LINK_USB) return;
+
+    target -= 1;
+    if (dev_info.link_mode == target && dev_info.rf_channel == target) return;
+
+    break_all_key();
+    dev_info.link_mode   = target;
+    dev_info.rf_channel  = target;
+    dev_info.ble_channel = target;
+    uart_send_cmd(CMD_SET_LINK, 10, 20);
+}
+
+#ifdef VIA_ENABLE
+/**
+ * @brief  VIA custom values: which link each Mac/Win switch position selects.
+ *         data = [command_id, channel_id, value_id, value...]
+ */
+void via_custom_value_command_kb(uint8_t *data, uint8_t length) {
+    uint8_t *command_id = &data[0];
+    uint8_t  channel_id = data[1];
+    uint8_t  value_id   = data[2];
+    uint8_t *value      = &data[3];
+
+    if (channel_id != id_custom_channel || length < 4) {
+        *command_id = id_unhandled;
+        return;
+    }
+
+    switch (*command_id) {
+        case id_custom_set_value:
+            if (value[0] > OS_LINK_MAX) {
+                *command_id = id_unhandled;
+            } else if (value_id == id_os_link_mac) {
+                user_config.os_link = (user_config.os_link & 0xF0) | value[0];
+            } else if (value_id == id_os_link_win) {
+                user_config.os_link = (user_config.os_link & 0x0F) | (uint8_t)(value[0] << 4);
+            } else {
+                *command_id = id_unhandled;
+            }
+            break;
+
+        case id_custom_get_value:
+            if (value_id == id_os_link_mac) {
+                value[0] = user_config.os_link & 0x0F;
+            } else if (value_id == id_os_link_win) {
+                value[0] = user_config.os_link >> 4;
+            } else {
+                *command_id = id_unhandled;
+            }
+            break;
+
+        case id_custom_save:
+            eeconfig_update_user_datablock(&user_config);
+            break;
+
+        default:
+            *command_id = id_unhandled;
+            break;
+    }
+}
+#endif
 
 /**
  * @brief  switch device link mode.
@@ -308,6 +388,7 @@ void dial_sw_scan(void) {
             dev_info.sys_sw_state = SYS_SW_MAC;
             keymap_config.nkro    = 0;
             break_all_key();
+            os_link_apply(SYS_SW_MAC);
         }
     } else {
         if (dev_info.sys_sw_state != SYS_SW_WIN) {
@@ -316,6 +397,7 @@ void dial_sw_scan(void) {
             dev_info.sys_sw_state = SYS_SW_WIN;
             keymap_config.nkro    = 1;
             break_all_key();
+            os_link_apply(SYS_SW_WIN);
         }
     }
 
@@ -431,6 +513,7 @@ void londing_eeprom_data(void) {
         user_config.ee_side_rgb             = side_rgb;
         user_config.ee_side_colour          = side_colour;
         user_config.sleep_enable            = true;
+        user_config.os_link                 = OS_LINK_KEEP;
         eeconfig_update_user_datablock(&user_config);
     } else {
         side_mode   = user_config.ee_side_mode;
@@ -722,6 +805,7 @@ void keyboard_post_init_kb(void) {
     break_all_key();
     dial_sw_fast_scan();
     londing_eeprom_data();
+    os_link_apply(dev_info.sys_sw_state);
     keyboard_post_init_user();
 }
 
@@ -732,6 +816,8 @@ void housekeeping_task_kb(void) {
     uart_receive_pro();
 
     uart_send_report_func();
+
+    rf_wake_queue_task();
 
     dev_sts_sync();
 

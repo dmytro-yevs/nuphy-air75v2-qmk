@@ -93,6 +93,28 @@
 		  ]
 		}
 		]
+	},
+	{
+		"label": "Wireless",
+		"content": [
+		{
+			"label": "Mac/Win switch",
+			"content": [
+			{
+				"label": "Mac position connects to",
+				"type": "dropdown",
+				"options": [["Don't change", 0], ["2.4G dongle", 1], ["Bluetooth 1", 2], ["Bluetooth 2", 3], ["Bluetooth 3", 4]],
+				"content": ["id_os_link_mac", 0, 1]
+			},
+			{
+				"label": "Win position connects to",
+				"type": "dropdown",
+				"options": [["Don't change", 0], ["2.4G dongle", 1], ["Bluetooth 1", 2], ["Bluetooth 2", 3], ["Bluetooth 3", 4]],
+				"content": ["id_os_link_win", 0, 2]
+			}
+			]
+		}
+		]
 	}
 	],
 "keycodes": [

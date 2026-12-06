@@ -63,6 +63,102 @@ void           uart_receive_pro(void);
 void           break_all_key(void);
 uint16_t       host_last_consumer_usage(void);
 
+/*
+ * Wake key buffer.
+ *
+ * While the RF link is still (re)connecting, for example right after the board
+ * wakes from sleep, uart_send_report() drops every report, so the first
+ * keystrokes never reach the host. Key events are queued here instead and sent
+ * in order once the link is up. The idea comes from jincao1's Air75 V2
+ * firmware; this is a smaller version that keeps the stock report path.
+ *
+ * Every queued report is a full snapshot of its report type, so dropping the
+ * oldest entries (queue full) or all of them (timeout, link change) never
+ * leaves a key held down on the host: the last snapshot or the periodic
+ * resend in uart_send_report_func() always carries the current state.
+ */
+#define WAKE_QUEUE_SIZE        32    // 18 bytes each; the MCU has 16 KB RAM
+#define WAKE_QUEUE_TIMEOUT_MS  2000  // give up if no link this long after the last key
+#define WAKE_QUEUE_SEND_GAP_MS 8     // spacing between queued reports once linked
+
+typedef struct {
+    uint8_t type;
+    uint8_t size;
+    uint8_t buf[16];
+} wake_report_t;
+
+static wake_report_t wake_queue[WAKE_QUEUE_SIZE];
+static uint8_t       wake_queue_head      = 0;
+static uint8_t       wake_queue_count     = 0;
+static uint32_t      wake_queue_last_push = 0;
+
+void rf_wake_queue_clear(void) {
+    wake_queue_head  = 0;
+    wake_queue_count = 0;
+}
+
+static void wake_queue_push(uint8_t type, uint8_t *buf, uint8_t size) {
+    uint8_t idx;
+
+    if (size > sizeof(wake_queue[0].buf)) return;
+
+    idx = (wake_queue_head + wake_queue_count) % WAKE_QUEUE_SIZE;
+    if (wake_queue_count == WAKE_QUEUE_SIZE) {
+        // full: overwrite the oldest entry
+        wake_queue_head = (wake_queue_head + 1) % WAKE_QUEUE_SIZE;
+    } else {
+        wake_queue_count++;
+    }
+
+    wake_queue[idx].type = type;
+    wake_queue[idx].size = size;
+    memcpy(wake_queue[idx].buf, buf, size);
+    wake_queue_last_push = timer_read32();
+}
+
+/**
+ * @brief Send a key event report, queueing it while the RF link is not up.
+ */
+static void uart_send_report_event(uint8_t report_type, uint8_t *report_buf, uint8_t report_size) {
+    if (f_dial_sw_init_ok == 0) return;
+    if (dev_info.link_mode == LINK_USB) return;
+
+    if (dev_info.rf_state != RF_CONNECT || wake_queue_count) {
+        wake_queue_push(report_type, report_buf, report_size);
+        return;
+    }
+
+    uart_send_report(report_type, report_buf, report_size);
+}
+
+/**
+ * @brief Flush the wake key buffer once the link is up. Call from housekeeping.
+ */
+void rf_wake_queue_task(void) {
+    static uint32_t send_timer = 0;
+
+    if (wake_queue_count == 0) return;
+
+    if (dev_info.link_mode == LINK_USB) {
+        rf_wake_queue_clear();
+        return;
+    }
+
+    if (dev_info.rf_state != RF_CONNECT) {
+        if (timer_elapsed32(wake_queue_last_push) > WAKE_QUEUE_TIMEOUT_MS) {
+            rf_wake_queue_clear();
+        }
+        return;
+    }
+
+    if (timer_elapsed32(send_timer) < WAKE_QUEUE_SEND_GAP_MS) return;
+    send_timer = timer_read32();
+
+    uart_send_report(wake_queue[wake_queue_head].type, wake_queue[wake_queue_head].buf, wake_queue[wake_queue_head].size);
+    wake_queue_head = (wake_queue_head + 1) % WAKE_QUEUE_SIZE;
+    wake_queue_count--;
+}
+
 /**
  * @brief Uart auto nkey send
  */
@@ -117,11 +213,11 @@ static void uart_auto_nkey_send(uint8_t *pre_bit_report, uint8_t *now_bit_report
 
     if (f_bit_send) {
         f_bit_kb_act = 1;
-        uart_send_report(CMD_RPT_BIT_KB, uart_bit_report_buf, 16);
+        uart_send_report_event(CMD_RPT_BIT_KB, uart_bit_report_buf, 16);
     }
 
     if (f_byte_send) {
-        uart_send_report(CMD_RPT_BYTE_KB, bytekb_report_buf, 8);
+        uart_send_report_event(CMD_RPT_BYTE_KB, bytekb_report_buf, 8);
     }
 }
 
@@ -135,6 +231,9 @@ void uart_send_report_func(void)
 
     if (dev_info.link_mode == LINK_USB) return;
     keyboard_protocol          = 1;
+
+    // Queued key events first; resending the current state now would reorder them.
+    if (wake_queue_count) return;
 
     if (timer_elapsed32(interval_timer) > 50) {
         interval_timer = timer_read32();
@@ -157,7 +256,7 @@ void uart_send_report_func(void)
  */
 void uart_send_consumer_report(report_extra_t *report) {
     no_act_time = 0;
-    uart_send_report(CMD_RPT_CONSUME, (uint8_t *)(&report->usage), 2);
+    uart_send_report_event(CMD_RPT_CONSUME, (uint8_t *)(&report->usage), 2);
 }
 
 /**
@@ -166,7 +265,7 @@ void uart_send_consumer_report(report_extra_t *report) {
  */
 void uart_send_mouse_report(report_mouse_t *report) {
     no_act_time = 0;
-    uart_send_report(CMD_RPT_MS, &report->buttons, 5);
+    uart_send_report_event(CMD_RPT_MS, &report->buttons, 5);
 }
 
 /**
@@ -175,7 +274,7 @@ void uart_send_mouse_report(report_mouse_t *report) {
  */
 void uart_send_system_report(report_extra_t *report) {
     no_act_time = 0;
-    uart_send_report(CMD_RPT_SYS, (uint8_t *)(&report->usage), 2);
+    uart_send_report_event(CMD_RPT_SYS, (uint8_t *)(&report->usage), 2);
 }
 
 /**
@@ -185,7 +284,7 @@ void uart_send_system_report(report_extra_t *report) {
 void uart_send_report_keyboard(report_keyboard_t *report) {
     no_act_time      = 0;
     report->reserved = 0;
-    uart_send_report(CMD_RPT_BYTE_KB, &report->mods, 8);
+    uart_send_report_event(CMD_RPT_BYTE_KB, &report->mods, 8);
     memcpy(bytekb_report_buf, &report->mods, 8);
 }
 

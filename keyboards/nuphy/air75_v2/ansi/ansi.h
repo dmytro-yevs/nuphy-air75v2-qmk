@@ -167,6 +167,31 @@ typedef struct
     uint8_t ee_side_rgb;
     uint8_t ee_side_colour;
     uint8_t sleep_enable;
-    uint8_t retain1;
-    uint8_t retain2;
+    uint8_t os_link;    // Mac/Win switch -> link: low nibble Mac, high nibble Win (OS_LINK_*)
+    uint8_t retain2;    // not persisted: EECONFIG_USER_DATA_SIZE is 8
 } user_config_t;
+
+/*
+ * Link the Mac/Win switch selects when it is flipped (and at power-on), while
+ * the mode switch is on wireless. Stored per OS in user_config.os_link.
+ * The value is the link + 1 so that 0, which the byte held before this field
+ * existed, keeps the stock behaviour.
+ */
+#define OS_LINK_KEEP            0
+#define OS_LINK_RF_24           (LINK_RF_24 + 1)
+#define OS_LINK_BT_1            (LINK_BT_1 + 1)
+#define OS_LINK_BT_2            (LINK_BT_2 + 1)
+#define OS_LINK_BT_3            (LINK_BT_3 + 1)
+#define OS_LINK_MAX             OS_LINK_BT_3
+
+/* VIA custom values (channel id_custom_channel) */
+enum nuphy_via_value_id {
+    id_os_link_mac = 1,
+    id_os_link_win = 2,
+};
+
+void os_link_apply(uint8_t sys_sw_state);
+
+/* Wake key buffer, rf.c */
+void rf_wake_queue_clear(void);
+void rf_wake_queue_task(void);
